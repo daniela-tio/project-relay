@@ -69,15 +69,7 @@
   </div>
 
 {% elif tab == "projects" %}
-<div class="btn-group mb-3" role="group" aria-label="Project status filter">
-  {% for value, label, count in filters %}
-    <a href="?tab=projects&status={{ value }}"
-       class="btn {% if value == status_filter %}btn-primary{% endif %}"
-       {% if value == status_filter %}aria-current="true"{% endif %}>
-      {{ label }} <span class="badge ms-1 {% if value == status_filter %}bg-white text-primary{% else %}bg-secondary-lt{% endif %}">{{ count }}</span>
-    </a>
-  {% endfor %}
-</div>
+  {% include "partials/_project_filter.html" %}
   {% include "partials/_project_table.html" %}
 
 {% else %}

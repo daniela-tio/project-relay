@@ -14,6 +14,7 @@ class SignInView(SuccessMessageMixin, LoginView):
     
     template_name = "accounts/sign_in.html"
     authentication_form = SignInForm
+    redirect_authenticated_user = True
     success_message = "Signed in successfully."
     
 class SignOutView(LogoutView):

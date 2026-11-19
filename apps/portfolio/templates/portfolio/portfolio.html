@@ -20,7 +20,7 @@
 {% if not has_projects %}
     <div class="empty">
         <p class="empty-title">No projects yet</p>
-        <p class="emtpy-subtitle text-subtitle">Trusts and schools appear here one they have a project.</p>
+        <p class="empty-subtitle text-subtitle">Trusts and schools appear here one they have a project.</p>
         {% if user.can_edit_project_data %}
         <div class="empty-action"><a href="{% url 'project_customer' %}" class="btn btn-primary">Create project</a></div>
         {% endif %}
@@ -46,7 +46,7 @@
                         <td>
                             <button 
                                 type="button" 
-                                class="btn btn-ghost-secondary btn-icon bt-sm" 
+                                class="btn btn-ghost-secondary btn-icon btn-sm" 
                                 data-toggle-schools="trust-{{ row.trust.pk }}"
                                 aria-expanded="{% if query %}true{% else %}false{% endif %}"
                                 aria-controls="trust-{{ row.trust.pk }}"
@@ -73,7 +73,7 @@
                 </tbody>
                 {% else %}
                 <tbody>
-                    {% include "partials/_portfolio_school_row.html" with row=row indent=True %}
+                    {% include "partials/_portfolio_school_row.html" with row=row indent=False %}
                 </tbody>
                 {% endif %}
             {% empty %}

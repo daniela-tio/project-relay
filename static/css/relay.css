@@ -46,7 +46,7 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.relay-sidebar .relay-logo {
+.relay-logo {
   flex: none;
   width: 28px;
   height: 28px;
@@ -189,4 +189,18 @@
   .relay-collapsed .relay-sidebar .ti-chevrons-left {
     transform: rotate(180deg);
   }
+}
+
+.relay-sign-in-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--relay-navy);
+}
+
+.relay-sign-in-brand .relay-logo {
+  width: 36px;
+  height: 36px;
 }

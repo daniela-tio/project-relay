@@ -1,0 +1,49 @@
+:root {
+  --relay-navy: #020c35;
+  --relay-navy-hover: #21294c;
+  --relay-cream: #f3efe6;
+  --relay-coral: #fb8e80;
+  --relay-coral-strong: #e2614f;
+
+  --tblr-primary: var(--relay-navy);
+  --tblr-primary-rgb: 2, 12, 53;
+  --tblr-body-bg: var(--relay-cream);
+  --tblr-body-color: #141516;
+  --tblr-secondary: #4c4c4a;
+  --tblr-secondary-rgb: 76, 76, 74;
+  --tblr-link-color: var(--relay-navy);
+  --tblr-link-color-rgb: 2, 12, 53;
+}
+
+.btn-primary {
+  --tblr-btn-gb: var(--relay-navy);
+  --tblr-btn-border-color: var(--relay-navy);
+  --tblr-btn-hover-bg: var(--relay-navy-hover);
+  --tblr-btn-hover-border-color: var(--relay-navy-hover);
+  --tblr-btn-active-bg: var(--relay-navy-hover);
+}
+
+.navbar-vertical {
+  background-color: var(--relay-navy);
+}
+.navbar-vertical .nav-item.active > .nav-link {
+  box-shadow: inset 3px 0 0 var(--relay-coral);
+}
+
+.nav-tabs .nav-link.active {
+  border-bottom-color: var(--relay-coral-strong);
+}
+
+.navbar-vertical .nav-section {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: 2px solid --relay-coral-strong;
+  outline-offset: 2px;
+}

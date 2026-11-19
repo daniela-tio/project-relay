@@ -8,21 +8,21 @@
 
         <div class="collapse navbar-collapse" id="sidebar-menu">
             <ul class="navbar-nav pt-lg-3">
-                <li class="nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <li class="nav-item {% if request.path == '/' %}active{% endif %}">
                     <a class="nav-link" href="{% url 'home' %}"><span class="nav-link-title">Home</span></a>
                 </li>
-                <li class="nav-item">
+                <li class="nav-item {% if '/portfolio/' in request.path %}active{% endif %}">
                     <a class="nav-link" href="{% url 'portfolio' %}"><span class="nav-link-title">Portfolio</span></a>
                 </li>
 
                 {% if user.can_manage_users %}
                 <li class="nav-item mt-3">
-                    <span class="nav-link disabled text-uppercase small">Administration</span>
+                    <span class="nav-link nav-section">Administration</span>
                 </li>
-                <li class="nav-item {% if request.resolver_match.url_name|slice:':5' == 'user_' %}active{% endif %}">
+                <li class="nav-item {% if '/users/' in request.path %}active{% endif %}">
                     <a href="{% url 'user_list' %}" class="nav-link"><span class="nav-link-title">Users</span></a>
                 </li>
-                <li class="nav-item {% if request.resolver_match.url_name|slice:':4' == 'gias' %}active{% endif %}">
+                <li class="nav-item {% if '/gias/' in request.path %}active{% endif %}">
                     <a href="{% url 'gias_import' %}" class="nav-link"><span class="nav-link-title">GIAS Import</span></a>
                 </li>
                 <li class="nav-item">

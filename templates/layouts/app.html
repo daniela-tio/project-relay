@@ -4,11 +4,7 @@
 <div class="page">
     {% include "partials/_sidebar.html" %}
     <div class="page-wrapper">
-        <div class="page-header d-print-none">
-            <div class="container-xl">
-                <h2 class="page-title">{% block page_title %}{% endblock %}</h2>
-            </div>
-        </div>
+        {% block page_title %}{% endblock %}
         <div class="page-body">
             <div class="container-xl">
                 {% include "partials/_messages.html" %}

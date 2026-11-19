@@ -1,41 +1,65 @@
-<aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
-    <div class="container-fluid">
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu"
-                aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <a href="{% url 'home' %}" class="navbar-brand">Project Relay</a>
+<aside class="navbar navbar-vertical navbar-expand-lg relay-sidebar" data-bs-theme="dark" aria-label="Sidebar">
+  <div class="container-fluid">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu"
+            aria-controls="sidebar-menu" aria-expanded="false" aria-label="Open menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
 
-        <div class="collapse navbar-collapse" id="sidebar-menu">
-            <ul class="navbar-nav pt-lg-3">
-                <li class="nav-item {% if request.path == '/' %}active{% endif %}">
-                    <a class="nav-link" href="{% url 'home' %}"><span class="nav-link-title">Home</span></a>
-                </li>
-                <li class="nav-item {% if '/portfolio/' in request.path %}active{% endif %}">
-                    <a class="nav-link" href="{% url 'portfolio' %}"><span class="nav-link-title">Portfolio</span></a>
-                </li>
+    <a href="{% url 'home' %}" class="navbar-brand relay-brand">
+      <span class="relay-logo" aria-hidden="true">R</span>
+      <span>Project Relay</span>
+    </a>
 
-                {% if user.can_manage_users %}
-                <li class="nav-item mt-3">
-                    <span class="nav-link nav-section">Administration</span>
-                </li>
-                <li class="nav-item {% if '/users/' in request.path %}active{% endif %}">
-                    <a href="{% url 'user_list' %}" class="nav-link"><span class="nav-link-title">Users</span></a>
-                </li>
-                <li class="nav-item {% if '/gias/' in request.path %}active{% endif %}">
-                    <a href="{% url 'gias_import' %}" class="nav-link"><span class="nav-link-title">GIAS Import</span></a>
-                </li>
-                <li class="nav-item">
-                    <span class="nav-link disabled" aria-disabled="true">System log (coming soon)</span>
-                </li>
-                {% endif %}
+    <div class="collapse navbar-collapse" id="sidebar-menu">
+      <ul class="navbar-nav pt-lg-3">
+        <li class="nav-item{% if request.path == '/' %} active{% endif %}">
+          <a class="nav-link" href="{% url 'home' %}"{% if request.path == '/' %} aria-current="page"{% endif %}>
+            <span class="nav-link-icon"><i class="ti ti-home" aria-hidden="true"></i></span>
+            <span class="nav-link-title">Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item{% if '/portfolio/' in request.path %} active{% endif %}">
+          <a class="nav-link" href="{% url 'portfolio' %}"{% if '/portfolio/' in request.path %} aria-current="page"{% endif %}>
+            <span class="nav-link-icon"><i class="ti ti-building" aria-hidden="true"></i></span>
+            <span class="nav-link-title">Portfolio</span>
+          </a>
+        </li>
+
+        {% if user.can_manage_users %}
+        <li class="nav-item"><hr class="relay-divider"></li>
+        <li class="nav-item">
+          <a class="nav-link" href="#admin-menu" data-bs-toggle="collapse" role="button"
+             aria-controls="admin-menu"
+             aria-expanded="{% if '/users/' in request.path or '/gias/' in request.path %}true{% else %}false{% endif %}">
+            <span class="nav-link-icon"><i class="ti ti-shield" aria-hidden="true"></i></span>
+            <span class="nav-link-title flex-fill">Admin</span>
+            <i class="ti ti-chevron-down" aria-hidden="true"></i>
+          </a>
+          <div class="collapse{% if '/users/' in request.path or '/gias/' in request.path %} show{% endif %}" id="admin-menu">
+            <ul class="nav flex-column relay-subnav">
+              <li class="nav-item{% if '/users/' in request.path %} active{% endif %}">
+                <a class="nav-link" href="{% url 'user_list' %}"{% if '/users/' in request.path %} aria-current="page"{% endif %}>Users</a>
+              </li>
+              <li class="nav-item{% if '/gias/' in request.path %} active{% endif %}">
+                <a class="nav-link" href="{% url 'gias_import' %}"{% if '/gias/' in request.path %} aria-current="page"{% endif %}>Import GIAS data</a>
+              </li>
             </ul>
+          </div>
+        </li>
+        {% endif %}
+      </ul>
 
-            <div class="mt-auto p-3 small text-white-50">
-                {{ user.get_full_name|default:user.username }}<br>{{ user.get_role_display }}
-                <button type="button" class="btn btn-outline-light btn-sm w-100 mt-2" data-bs-toggle="modal" 
-                    data-bs-target="#sign-out-modal">Sign out</button>
-            </div>
-        </div>
+      <div class="relay-user mt-auto">
+        <span class="avatar avatar-sm relay-avatar">{{ user.initials }}</span>
+        <span class="relay-user-text">
+          <span class="relay-user-name">{{ user }}</span>
+          <span class="relay-user-role">{{ user.get_role_display }}</span>
+        </span>
+        <button type="button" class="btn btn-icon btn-sm relay-sign-out" title="Sign out" aria-label="Sign out"
+                data-bs-toggle="modal" data-bs-target="#sign-out-modal">
+          <i class="ti ti-logout" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
+  </div>
 </aside>

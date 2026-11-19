@@ -1,6 +1,6 @@
-<tr>
+<tr{% if indent %} class="relay-child-row"{% endif %}>
     <td></td>
-    <td {% if indent %} style="padding-left: 36px"{% endif %}>
+    <td{% if indent %} style="padding-left: 36px"{% endif %}>
         <a href="{% url 'school_detail' row.school.pk %}"><strong>{{ row.name }}</strong></a>
         <div class="small text-secondary">{{ row.school.phase|default:"School" }}{% if not indent %} · standalone school{% endif %}</div>
     </td>
@@ -10,7 +10,7 @@
         {{ row.active_projects }}
         {% if row.needs_attention %}<span class="badge bg-red-lt">Needs attention</span>{% endif %}
     </td>
-    <td>{% if row.school.is_manual %}Manual{% else %}GIAS{% endif %}</td>
+    <td><span class="badge badge-outline text-secondary">{% if row.school.is_manual %}Manual{% else %}GIAS{% endif %}</span></td>
     <td>
         {% include "partials/_school_status_badge.html" with school=row.school %}
     </td>

@@ -1,7 +1,7 @@
 {% extends "layouts/app.html" %}
 
 {% block title %}{% if target_user %}Edit {{ target_user.username }}{% else %}Add User{% endif %}{% endblock %}
-{% block page_title %}{% if target_user %}Edit {{ target_user.username }}{% else %}Add User{% endif %}{% endblock %}
+{% block page_header %}{% if target_user %}Edit {{ target_user.username }}{% else %}Add User{% endif %}{% endblock %}
 
 {% block content %}
 <div class="card">

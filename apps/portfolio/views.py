@@ -86,8 +86,24 @@ class PortfolioView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         query = self.request.GET.get("q", "").strip()
+        rows = build_portfolio(query)
+
+        trust_count = 0
+        schools_in_trusts = 0
+        standalone_count = 0
+        for row in rows:
+            if row.trust:
+                trust_count += 1
+                schools_in_trusts += len(row.children)
+            else:
+                standalone_count += 1
+
         context["query"] = query
-        context["rows"] = build_portfolio(query)
+        context["rows"] = rows
+        context["trust_count"] = trust_count
+        context["schools_in_trusts"] = schools_in_trusts
+        context["standalone_count"] = standalone_count
+        context["school_count"] = schools_in_trusts + standalone_count
         context["has_projects"] = Project.objects.exists()
         return context
     

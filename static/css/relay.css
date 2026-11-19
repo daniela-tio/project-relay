@@ -204,3 +204,7 @@
   width: 36px;
   height: 36px;
 }
+
+.relay-child-row td {
+  background: var(--tlbr-bg-surface-secondary);
+}

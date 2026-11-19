@@ -31,13 +31,32 @@
   border-bottom-color: var(--relay-coral-strong);
 }
 
-.relay-sidebar .relay-brand {
+.relay-sidebar.navbar-vertical .relay-brand.relay-brand {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 10px;
+  width: 100%;
+  padding: 0 1rem;
   color: #fff;
   font-size: 1rem;
   font-weight: 700;
+  height: 64px;
+  margin: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.relay-sidebar .relay-logo {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background-color: var(--relay-coral);
+  color: var(--relay-navy);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .relay-sidebar .nav-link {
@@ -45,6 +64,7 @@
   border-radius: 8px;
   margin: 1px 10px;
   padding: 0.5rem 0.75rem;
+  position: relative;
 }
 
 .relay-sidebar .nav-link:hover {
@@ -52,11 +72,21 @@
   background-color: rgba(255, 255, 255, 0.06);
 }
 
-.relay-sidebar .nav-item.active > .nav-link {
+.nav-sidebar .nav-item.active > .nav-link {
   color: #fff;
   font-weight: 600;
-  background-color: var(--relay-navy-hover);
-  box-shadow: inset 3px 0 0 var(--relay-coral);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.relay-sidebar .nav-item.active > .nav-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background-color: var(--relay-coral);
 }
 
 .relay-sidebar .relay-subnav {
@@ -110,7 +140,53 @@
   border: 0;
 }
 
+.relay-sidebar .nav-link-icon .ti {
+  font-size: 1.125rem;
+}
+
 :focus-visible {
   outline: 2px solid --relay-coral-strong;
   outline-offset: 2px;
+}
+
+.relay-sidebar .relay-collapse {
+  border: 0;
+  background: none;
+  width: calc(100% - 20px);
+  text-align: left;
+}
+
+@media (min-width: 992px) {
+  html.relay-collapsed .relay-sidebar.navbar-vertical {
+    width: 72px;
+  }
+
+  html.relay-collapsed .relay-sidebar ~ .page-wrapper {
+    margin-left: 72px;
+  }
+
+  .relay-collapsed .relay-sidebar .relay-brand span:not(.relay-logo),
+  .relay-collapsed .relay-sidebar .nav-link-title,
+  .relay-collapsed .relay-sidebar .ti-chevron-down,
+  .relay-collapsed .relay-sidebar .relay-subnav,
+  .relay-collapsed .relay-sidebar .relay-user-text {
+    display: none;
+  }
+
+  html.relay-collapsed .relay-sidebar.navbar-vertical .navbar-nav .nav-link,
+  html.relay-collapsed .relay-sidebar.navbar-vertical .navbar-brand.relay-brand,
+  html.relay-collapsed .relay-sidebar .relay-collapse {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .relay-collapsed .relay-sidebar .relay-user {
+    flex-direction: column;
+    padding: 12px 0;
+  }
+
+  .relay-collapsed .relay-sidebar .ti-chevrons-left {
+    transform: rotate(180deg);
+  }
 }

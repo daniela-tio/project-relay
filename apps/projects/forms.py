@@ -8,7 +8,7 @@ from apps.projects.models import Project, ProjectMember, Milestone, Task, Checkl
 from apps.portfolio.forms import DFE_ENTRY_PATTERN
 
 class ProjectCustomerForm(TablerFormMixin, forms.Form):
-    """Choose Trust or a single school by DFE number"""
+    """Choose a single school by DFE number"""
     
     dfe_number = forms.CharField(
         label = "DFE number",

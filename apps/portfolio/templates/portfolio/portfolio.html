@@ -15,7 +15,7 @@
             </div>
             {% if user.can_edit_project_data %}
             <div class="col-auto ms-auto">
-                <a href="{% url 'project_customer' %}" class="btn btn-primary">Create project</a>
+                <a href="{% url 'project_customer' %}" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#create-project-modal">Create project</a>
             </div>
             {% endif %}
         </div>
@@ -29,7 +29,7 @@
         <p class="empty-title">No projects yet</p>
         <p class="empty-subtitle text-subtitle">Trusts and schools appear here one they have a project.</p>
         {% if user.can_edit_project_data %}
-        <div class="empty-action"><a href="{% url 'project_customer' %}" class="btn btn-primary">Create project</a></div>
+        <div class="empty-action"><a href="{% url 'project_customer' %}" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#create-project-modal">Create project</a></div>
         {% endif %}
     </div>
 {% else %}
@@ -108,4 +108,8 @@
     });
   });
 </script>
+
+{% if user.can_edit_project_data %}
+    {% include "partials/_create_project_model.html" %}
+{% endif %}
 {% endblock %}

@@ -12,6 +12,7 @@ from apps.portfolio.gias import run_import
 from apps.portfolio.models import GiasImport, School, Trust
 from apps.portfolio.services import build_portfolio
 from apps.projects.models import Project
+from apps.projects.forms import ProjectCustomerForm
 
 OPEN_STATUSES = [Project.Status.PLANNING, Project.Status.ACTIVE, Project.Status.ON_HOLD]
 PROJECT_FILTERS = {
@@ -136,6 +137,7 @@ class PortfolioView(LoginRequiredMixin, TemplateView):
         context["standalone_count"] = standalone_count
         context["school_count"] = schools_in_trusts + standalone_count
         context["has_projects"] = Project.objects.exists()
+        context["customer_form"] = ProjectCustomerForm()
         return context
     
 class TrustDetailView(LoginRequiredMixin, DetailView):

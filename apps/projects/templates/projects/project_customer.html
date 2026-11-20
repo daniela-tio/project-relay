@@ -10,7 +10,7 @@
 <form method="post" novalidate>
     {% csrf_token %}
 
-    {% if forms.errors %}
+    {% if form.errors %}
     <div class="alert alert-danger" role="alert">Please fix the problems below.</div>
     {% endif %}
 

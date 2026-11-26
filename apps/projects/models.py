@@ -26,7 +26,7 @@ class Project(models.Model):
         Status.PLANNING: [Status.ACTIVE, Status.CANCELLED],
         Status.ACTIVE: [Status.ON_HOLD, Status.AWAITING_SIGN_OFF, Status.CANCELLED],
         Status.ON_HOLD: [Status.ACTIVE, Status.CANCELLED],
-        Status.AWAITING_SIGN_OFF: [Status.ACTIVE],
+        Status.AWAITING_SIGN_OFF: [Status.ACTIVE, Status.COMPLETED],
         Status.COMPLETED: [Status.ACTIVE],
         Status.CANCELLED: [Status.PLANNING]
     }

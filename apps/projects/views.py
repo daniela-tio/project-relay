@@ -143,6 +143,8 @@ class ProjectDetailView(LoginRequiredMixin, DetailView):
             "milestones": milestones,
             "groups": groups
         })
+        context["schools"] = self.object.schools.all()
+        context["status_url"] = reverse("project_status", args=[self.object.pk])
         return context
         
     

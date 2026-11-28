@@ -35,8 +35,8 @@
             {% elif group.milestone.status == "overdue" %}<span class="badge bg-red-lt">Overdue</span>
             {% else %}<span class="badge bg-secondary-lt">Open</span>{% endif %}
             {% if user.can_edit_project_data and not project.is_read_only %}
-          <a href="{% url 'milestone_update' group.milestone.pk %}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#milestone-modal" data-action="{% url 'milestone_update' group.milestone.pk %}" data-name="{{ group.milestone.name }}" data-due="{{ group.milestone.due_date|date:'Y-m-d' }}">Edit milestone</a>
-              <a href="{% url 'task_create' project.pk %}?milestone={{ group.milestone.pk }}" class="btn btn-sm">Add task</a>
+            <a href="{% url 'milestone_update' group.milestone.pk %}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#milestone-modal" data-action="{% url 'milestone_update' group.milestone.pk %}" data-name="{{ group.milestone.name }}" data-due="{{ group.milestone.due_date|date:'Y-m-d' }}">Edit milestone</a>
+            <a href="{% url 'task_create' project.pk %}?milestone={{ group.milestone.pk }}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#task-modal" data-milestone="{{ group.milestone.pk }}">Add task</a>
             {% endif %}
           {% endif %}
         </div>

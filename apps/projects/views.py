@@ -146,6 +146,8 @@ class ProjectDetailView(LoginRequiredMixin, DetailView):
         context["schools"] = self.object.schools.all()
         context["status_url"] = reverse("project_status", args = [self.object.pk])
         context["milestone_form"] = MilestoneForm(project = self.object, auto_id = "milestone_%s")
+        context["task_form"] = TaskForm(project = self.object, auto_id = "task_%s")
+        context["task_checklist"] = ChecklistFormSet(instance = Task())
         return context
         
     

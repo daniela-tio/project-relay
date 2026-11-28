@@ -107,7 +107,7 @@
         {% if user.can_edit_project_data and not project.is_read_only %}
         <div class="card-actions">
           <a href="{% url 'milestone_create' project.pk %}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#milestone-modal">Add milestone</a>
-          <a href="{% url 'task_create' project.pk %}" class="btn btn-sm">Add task</a>
+          <a href="{% url 'task_create' project.pk %}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#task-modal">Add task</a>
         </div>
         {% endif %}
       </div>
@@ -241,5 +241,6 @@
 
 {% if user.can_edit_project_data and not project.is_read_only %}
   {% include "partials/_milestone_modal.html" %}
+  {% include "partials/_task_modal.html" %}
 {% endif %}
 {% endblock %}

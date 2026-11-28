@@ -84,10 +84,13 @@ class Project(models.Model):
     def confirmation_for(self, status):
         if status == self.Status.CANCELLED:
             return "Cancel this project? Open tasks stay as they are."
+        if status == self.Status.COMPLETED:
+            return "Sign off this project? Project becomes read-only."
         if self.status == self.Status.COMPLETED:
             return "Reopen this project? Its sign-off is kept and it becomes editable again."
         if self.status == self.Status.CANCELLED:
             return "Reopen this project? It goes back to Planning and becomes editable again."
+        
         return None
     
     def status_options(self):
@@ -97,6 +100,8 @@ class Project(models.Model):
                 label = "Reopen project"
             elif status == self.Status.CANCELLED:
                 label = "Cancel project"
+            elif status == self.status.COMPLETED:
+                label = "Sign off project"
             else:
                 label = status.label
             options.append({

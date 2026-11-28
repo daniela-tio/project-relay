@@ -106,7 +106,7 @@
         <h3 class="card-title">Milestones</h3>
         {% if user.can_edit_project_data and not project.is_read_only %}
         <div class="card-actions">
-          <a href="{% url 'milestone_create' project.pk %}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#add-milestone-modal">Add milestone</a>
+          <a href="{% url 'milestone_create' project.pk %}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#milestone-modal">Add milestone</a>
           <a href="{% url 'task_create' project.pk %}" class="btn btn-sm">Add task</a>
         </div>
         {% endif %}
@@ -140,7 +140,7 @@
             </div>
             {% if user.can_edit_project_data and not project.is_read_only %}
             <div class="col-auto">
-              <a href="{% url 'milestone_update' milestone.pk %}" class="btn btn-sm">Edit</a>
+              <a href="{% url 'milestone_update' milestone.pk %}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#milestone-modal" data-action="{% url 'milestone_update' milestone.pk %}" data-name="{{ milestone.name }}" data-due="{{ milestone.due_date|date:'Y-m-d' }}">Edit</a>
               <button type="button" class="btn btn-sm btn-ghost-danger"
                       data-bs-toggle="modal" data-bs-target="#{{ milestone.delete_modal_id }}">Delete</button>
             </div>

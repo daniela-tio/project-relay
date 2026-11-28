@@ -98,11 +98,11 @@
 <script>
   document.querySelectorAll("[data-toggle-schools]").forEach(function (button) {
     button.addEventListener("click", function () {
-      var schools = document.getElementById(button.dataset.toggleSchools);
-      var opening = schools.hidden;
+      const schools = document.getElementById(button.dataset.toggleSchools);
+      const opening = schools.hidden;
       schools.hidden = !opening;
       button.setAttribute("aria-expanded", opening);
-      var icon = button.querySelector("i");
+      const icon = button.querySelector("i");
       icon.classList.toggle("ti-chevron-down", opening);
       icon.classList.toggle("ti-chevron-right", !opening);
     });

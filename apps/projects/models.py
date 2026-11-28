@@ -100,7 +100,7 @@ class Project(models.Model):
                 label = "Reopen project"
             elif status == self.Status.CANCELLED:
                 label = "Cancel project"
-            elif status == self.status.COMPLETED:
+            elif status == self.Status.COMPLETED:
                 label = "Sign off project"
             else:
                 label = status.label

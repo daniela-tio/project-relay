@@ -208,3 +208,13 @@
 .relay-child-row td {
   background: var(--tlbr-bg-surface-secondary);
 }
+
+.relay-task-table {
+  table-layout: fixed;
+}
+.relay-task-table th:nth-child(1) {
+  width: 56px;
+}
+.relay-task-table th:nth-child(2) {
+  width: 40%;
+}

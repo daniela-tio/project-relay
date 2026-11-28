@@ -1,11 +1,11 @@
 <tr>
-  <td class="w-1">
+  <td>
     {% if not project.is_read_only and user.can_edit_project_data or not project.is_read_only and user in task.assignees.all %}
       <form method="post" action="{% url 'task_toggle' task.pk %}">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button type="submit" class="btn btn-icon btn-sm{% if task.is_done %} btn-success{% endif %}"
-                aria-label="{% if task.is_done %}Reopen{% else %}Mark done{% endif %} {{ task.title }}">{% if task.is_done %}✓{% else %}○{% endif %}</button>
+        <button type="submit" class="btn btn-icon btn-sm{% if task.is_done %} btn-ghost-success{% endif %}"
+                aria-label="{% if task.is_done %}Reopen{% else %}Mark done{% endif %} {{ task.title }}"><i class="ti {% if task.is_done %}ti-circle-check{% else %}ti-circle{% endif %}" aria-hidden="true"></i></button>
       </form>
     {% endif %}
   </td>
@@ -17,11 +17,19 @@
     {% endif %}
     <div class="small text-secondary">{{ task.school.name|default:"Trust-wide" }}</div>
   </td>
-  <td class="small">
-    {% for person in task.assignees.all %}{{ person }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-secondary">Unassigned</span>{% endfor %}
+  <td>
+  {% if task.assignees.all %}
+    <div class="avatar-list avatar-list-stacked">
+      {% for person in task.assignees.all %}
+        <span class="avatar avatar-sm bg-primary-lt" title="{{ person }}">{{ person.initials }}<span class="visually-hidden"> {{ person }}</span></span>
+      {% endfor %}
+    </div>
+  {% else %}
+    <span class="badge bg-secondary-lt">Unassigned</span>
+  {% endif %}
   </td>
   <td class="small">
-    Due {{ task.due_date|date:"D j M" }}
+    {{ task.due_date|date:"D j M" }}
     {% if not task.is_done and task.due_date < today %}<span class="badge bg-red-lt ms-1">Overdue</span>{% endif %}
   </td>
   <td>

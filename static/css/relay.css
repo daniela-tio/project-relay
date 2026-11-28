@@ -218,3 +218,8 @@
 .relay-task-table th:nth-child(2) {
   width: 40%;
 }
+
+.relay-blade.offcanvas-end {
+  width: 620px;
+  max-width: 100%;
+}

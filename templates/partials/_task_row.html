@@ -10,11 +10,8 @@
     {% endif %}
   </td>
   <td>
-    {% if user.can_edit_project_data and not project.is_read_only %}
-      <a href="{% url 'task_update' task.pk %}"{% if task.is_done %} class="text-decoration-line-through text-secondary"{% endif %}>{{ task.title }}</a>
-    {% else %}
-      <span{% if task.is_done %} class="text-decoration-line-through text-secondary"{% endif %}>{{ task.title }}</span>
-    {% endif %}
+    <a href="{% url 'task_panel' task.pk %}" data-bs-toggle="offcanvas" data-bs-target="#task-blade" data-url="{% url 'task_panel' task.pk %}" 
+    {% if task.is_done %}class="text-decoration-line-through text-secondary"{% endif %}>{{ task.title }}</a>
     <div class="small text-secondary">{{ task.school.name|default:"Trust-wide" }}</div>
   </td>
   <td>

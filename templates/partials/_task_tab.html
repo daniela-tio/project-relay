@@ -62,3 +62,21 @@
     {% endif %}
   {% endfor %}
 {% endif %}
+
+<div class="offcanvas offcanvas-end relay-blade" tabindex="-1" id="task-blade" aria-labelledby="task-blade-title">
+  <div id="task-blade-content"></div>
+</div>
+
+<script>
+  document.getElementById("task-blade").addEventListener("show.bs.offcanvas", async function (event) {
+    const content = document.getElementById("task-blade-content");
+    content.innerHTML = `<div class="offcanvas-body text-secondary">Loading…</div>`;
+
+    const response = await fetch(event.relatedTarget.dataset.url);
+    if (response.ok) {
+      content.innerHTML = await response.text();
+    } else {
+      content.innerHTML = `<div class="offcanvas-body text-danger">This task couldn't be loaded. Refresh the page and try again.</div>`;
+    }
+  });
+</script>

@@ -385,3 +385,14 @@ class TaskToggleView(LoginRequiredMixin, View):
         if url_has_allowed_host_and_scheme(next_url, allowed_hosts = {request.get_host()}):
             return redirect(next_url)
         return redirect(f"{reverse('project_detail', args = [task.project.pk])}?tab=tasks")
+    
+class TaskPanelView(LoginRequiredMixin, DetailView):
+    
+    template_name = "partials/_task_panel.html"
+    context_object_name = "task"
+    
+    def get_queryset(self):
+        return (
+            Task.objects.select_related("project", "school", "milestone")
+            .prefetch_related("assignees", "checklist_items")
+        )

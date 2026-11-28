@@ -144,7 +144,8 @@ class ProjectDetailView(LoginRequiredMixin, DetailView):
             "groups": groups
         })
         context["schools"] = self.object.schools.all()
-        context["status_url"] = reverse("project_status", args=[self.object.pk])
+        context["status_url"] = reverse("project_status", args = [self.object.pk])
+        context["milestone_form"] = MilestoneForm(project = self.object, auto_id = "milestone_%s")
         return context
         
     

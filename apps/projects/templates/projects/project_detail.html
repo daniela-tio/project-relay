@@ -106,7 +106,7 @@
         <h3 class="card-title">Milestones</h3>
         {% if user.can_edit_project_data and not project.is_read_only %}
         <div class="card-actions">
-          <a href="{% url 'milestone_create' project.pk %}" class="btn btn-sm">Add milestone</a>
+          <a href="{% url 'milestone_create' project.pk %}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#add-milestone-modal">Add milestone</a>
           <a href="{% url 'task_create' project.pk %}" class="btn btn-sm">Add task</a>
         </div>
         {% endif %}
@@ -237,5 +237,9 @@
       {% include "partials/_confirm_modal.html" with modal_id=milestone.reopen_modal_id title="Reopen this milestone?" message="It will show as Open again." action_url=milestone.toggle_url button="Reopen milestone" %}
     {% endif %}
   {% endfor %}
+{% endif %}
+
+{% if user.can_edit_project_data and not project.is_read_only %}
+  {% include "partials/_milestone_modal.html" %}
 {% endif %}
 {% endblock %}

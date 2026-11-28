@@ -173,8 +173,8 @@ class MilestoneForm(TablerFormMixin, forms.ModelForm):
     class Meta:
         model = Milestone
         fields = ["name", "due_date"]
-        labels = {"due_date": "due_date"}
-        widgets = {"due_date": forms.DateInput(format = "%Y-%n-%d", attrs = {"type": "date"})}
+        labels = {"due_date": "Due date"}
+        widgets = {"due_date": forms.DateInput(format = "%Y-%m-%d", attrs = {"type": "date"})}
         error_messages = {
             "name": {"required": "Enter a milestone name."},
             "due_date": {"required": "Enter a due date."}
@@ -195,7 +195,7 @@ class MilestoneForm(TablerFormMixin, forms.ModelForm):
         due = self.cleaned_data["due_date"]
         start, end = self.project.start_date, self.project.target_end_date
         if not start <= due <= end:
-            raise forms.ValidationError(f"Milestone dates must fall within the project dates.")
+            raise forms.ValidationError(f"Milestone dates must fall within the project dates {start:%-d %b %Y} - {end:%-d %b %Y}.")
         return due
     
 class TaskForm(TablerFormMixin, forms.ModelForm):

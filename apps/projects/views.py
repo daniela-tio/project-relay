@@ -386,6 +386,21 @@ class TaskToggleView(LoginRequiredMixin, View):
             return redirect(next_url)
         return redirect(f"{reverse('project_detail', args = [task.project.pk])}?tab=tasks")
     
+class ChecklistItemToggleView(LoginRequiredMixin, View):
+    
+    http_method_names = ["post"]
+    
+    def post(self, request, pk):
+        item = get_object_or_404(ChecklistItem.objects.select_related("task__project"), pk = pk)
+        refused = refuse_if_read_only(request, item.task.project)
+        if refused:
+            return refused
+        if not item.task.can_be_ticked_by(request.user):
+            raise PermissionDenied
+        item.done = not item.done
+        item.save(update_fields = ["done"])
+        return redirect("task_panel", pk = item.task.pk)
+    
 class TaskPanelView(LoginRequiredMixin, DetailView):
     
     template_name = "partials/_task_panel.html"
@@ -396,3 +411,9 @@ class TaskPanelView(LoginRequiredMixin, DetailView):
             Task.objects.select_related("project", "school", "milestone")
             .prefetch_related("assignees", "checklist_items")
         )
+        
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        task = self.object
+        context["can_tick"] = not task.project.is_read_only and task.can_be_ticked_by(self.request.user)
+        return context

@@ -45,7 +45,18 @@
 
   <h3 class="h4 mt-3">Checklist</h3>
   {% for item in task.checklist_items.all %}
-    <div class="d-flex align-items-center gap-2 mb-1"><i class="ti ti-point" aria-hidden="true"></i>{{ item.text }}</div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      {% if can_tick %}
+        <form method="post" action="{% url 'checklist_item_toggle' item.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-icon btn-sm{% if item.done %} btn-ghost-success{% endif %}"
+                  aria-label="{% if item.done %}Untick{% else %}Tick{% endif %} {{ item.text }}"><i class="ti {% if item.done %}ti-square-check{% else %}ti-square{% endif %}" aria-hidden="true"></i></button>
+        </form>
+      {% else %}
+        <i class="ti {% if item.done %}ti-square-check text-success{% else %}ti-square text-secondary{% endif %}" aria-hidden="true"></i>
+      {% endif %}
+      <span{% if item.done %} class="text-decoration-line-through text-secondary"{% endif %}>{{ item.text }}</span>
+    </div>
   {% empty %}
     <div class="text-secondary small">No checklist for this task.</div>
   {% endfor %}

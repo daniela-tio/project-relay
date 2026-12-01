@@ -1,11 +1,11 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
   <div class="btn-group" role="group" aria-label="Show tasks">
-    <a href="?tab=tasks&status=open" class="btn{% if status == 'open' %} active{% endif %}">Open</a>
-    <a href="?tab=tasks&status=done" class="btn{% if status == 'done' %} active{% endif %}">Done</a>
-    <a href="?tab=tasks&status=all" class="btn{% if status == 'all' %} active{% endif %}">All</a>
+    <a href="?tab=tasks&status=open" class="btn{% if status == 'open' %} btn-primary{% endif %}"{% if status == 'open' %} aria-current="true"{% endif %}>Open</a>
+    <a href="?tab=tasks&status=done" class="btn{% if status == 'done' %} btn-primary{% endif %}"{% if status == 'done' %} aria-current="true"{% endif %}>Done</a>
+    <a href="?tab=tasks&status=all" class="btn{% if status == 'all' %} btn-primary{% endif %}"{% if status == 'all' %} aria-current="true"{% endif %}>All</a>
   </div>
   {% if user.can_edit_project_data and not project.is_read_only %}
-  <a href="{% url 'task_create' project.pk %}" class="btn btn-primary">Add task</a>
+    <a href="{% url 'task_create' project.pk %}" class="btn btn-primary">Add task</a>
   {% endif %}
 </div>
 
@@ -21,25 +21,39 @@
             <span class="text-secondary small fw-normal">· due {{ group.milestone.due_date|date:"D j M" }}</span>
           {% else %}No milestone{% endif %}
         </h3>
-        <div class="card-actions d-flex gap-2 align-items-center">
-          <span class="small text-secondary">{{ group.done_count }} of {{ group.task_count }} done</span>
+        <div class="card-actions d-flex gap-3 align-items-center">
+          <div class="d-flex align-items-center gap-2 small text-secondary">
+            <div class="progress progress-sm" style="width: 120px" role="progressbar"
+                aria-valuenow="{{ group.done_count }}" aria-valuemin="0" aria-valuemax="{{ group.task_count }}"
+                aria-label="{{ group.done_count }} of {{ group.task_count }} tasks done">
+              <div class="progress-bar" style="width: {% widthratio group.done_count group.task_count 100 %}%"></div>
+            </div>
+            {{ group.done_count }} of {{ group.task_count }}
+          </div>
           {% if group.milestone %}
-            {% if group.milestone.status == "done" %}<span class="badge bg-green-lt">Done</span>
+            {% if group.milestone.status == "done" %}<span class="badge bg-green-lt">Done {{ group.milestone.completed_at|date:"j M" }}</span>
             {% elif group.milestone.status == "overdue" %}<span class="badge bg-red-lt">Overdue</span>
             {% else %}<span class="badge bg-secondary-lt">Open</span>{% endif %}
             {% if user.can_edit_project_data and not project.is_read_only %}
-            <a href="{% url 'task_create' project.pk %}?milestone={{ group.milestone.pk }}" class="btn btn-sm">Add task</a>
+            <a href="{% url 'milestone_update' group.milestone.pk %}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#milestone-modal" data-action="{% url 'milestone_update' group.milestone.pk %}" data-name="{{ group.milestone.name }}" data-due="{{ group.milestone.due_date|date:'Y-m-d' }}">Edit milestone</a>
+            <a href="{% url 'task_create' project.pk %}?milestone={{ group.milestone.pk }}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#task-modal" data-milestone="{{ group.milestone.pk }}">Add task</a>
             {% endif %}
           {% endif %}
         </div>
       </div>
       <div class="table-responsive">
-        <table class="table card-table table-vcenter">
+        <table class="table card-table table-vcenter relay-task-table">
+          <thead>
+            <tr>
+              <th><span class="visually-hidden">Done</span></th>
+              <th>Task</th><th>Assigned</th><th>Due</th><th>Priority</th>
+            </tr>
+          </thead>
           <tbody>
             {% for task in group.tasks %}
               {% include "partials/_task_row.html" %}
             {% empty %}
-              <tr><td class="text-secondary small">No tasks shown in this group.</td></tr>
+              <tr><td colspan="5" class="text-secondary text-center small py-4">No tasks shown in this group.</td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -48,3 +62,34 @@
     {% endif %}
   {% endfor %}
 {% endif %}
+
+<div class="offcanvas offcanvas-end relay-blade" tabindex="-1" id="task-blade" aria-labelledby="task-blade-title">
+  <div id="task-blade-content"></div>
+</div>
+
+<script>
+  document.getElementById("task-blade").addEventListener("show.bs.offcanvas", async function (event) {
+    const content = document.getElementById("task-blade-content");
+    content.innerHTML = `<div class="offcanvas-body text-secondary">Loading…</div>`;
+
+    const response = await fetch(event.relatedTarget.dataset.url);
+    if (response.ok) {
+      content.innerHTML = await response.text();
+    } else {
+      content.innerHTML = `<div class="offcanvas-body text-danger">This task couldn't be loaded. Refresh the page and try again.</div>`;
+    }
+  });
+
+  document.getElementById("task-blade-content").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const content = document.getElementById("task-blade-content");
+    const form = event.target;
+
+    const response = await fetch(form.action, { method: "POST", body: new FormData(form) });
+    if (response.ok) {
+      content.innerHTML = await response.text();
+    } else {
+      content.innerHTML = `<div class="offcanvas-body text-danger">That change couldn't be saved. Refresh the page and try again.</div>`;
+    }
+  });
+</script>

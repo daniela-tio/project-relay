@@ -1,0 +1,33 @@
+<div class="modal fade" id="milestone-modal" tabindex="-1" aria-labelledby="add-milestone-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="post" action="{% url 'milestone_create' project.pk %}" data-add-action="{% url 'milestone_create' project.pk %}" class="modal-content" novalidate>
+      {% csrf_token %}
+      <div class="modal-header">
+        <h2 class="modal-title" id="add-milestone-title">Add milestone</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        {% include "partials/_form_field.html" with field=milestone_form.name %}
+        {% include "partials/_form_field.html" with field=milestone_form.due_date %}
+        <div class="form-hint">Project dates: {{ project.start_date|date:"j M Y" }} - {{ project.target_end_date|date:"j M Y" }}.</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add milestone</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+    document.getElementById("milestone-modal").addEventListener("show.bs.modal", function (event) {
+        const button = event.relatedTarget;
+        const form = this.querySelector("form");
+        const editing = button.dataset.action !== undefined;
+
+        form.action = editing ? button.dataset.action : form.dataset.addAction;
+        form.querySelector("#milestone_name").value = editing ? button.dataset.name : "";
+        form.querySelector("#milestone_due_date").value = editing ? button.dataset.due : "";
+        this.querySelector(".modal-title").textContent = editing ? "Edit milestone" : "Add milestone";
+        this.querySelector("[type=submit]").textContent = editing ? "Save changes" : "Add milestone";
+    })
+  </script>

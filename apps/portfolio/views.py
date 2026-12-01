@@ -12,8 +12,40 @@ from apps.portfolio.gias import run_import
 from apps.portfolio.models import GiasImport, School, Trust
 from apps.portfolio.services import build_portfolio
 from apps.projects.models import Project
+from apps.projects.forms import ProjectCustomerForm
 
 OPEN_STATUSES = [Project.Status.PLANNING, Project.Status.ACTIVE, Project.Status.ON_HOLD]
+PROJECT_FILTERS = {
+    "active": [Project.Status.ACTIVE, Project.Status.ON_HOLD],
+    "planned": [Project.Status.PLANNING],
+    "delivered": [Project.Status.AWAITING_SIGN_OFF, Project.Status.COMPLETED]
+}
+
+def project_filter_context(projects, status_filter):
+    counts = {}
+    for name, statuses in PROJECT_FILTERS.items():
+        counts[name] = projects.filter(status__in=statuses).count()
+    counts["all"] = projects.count()
+
+    if status_filter == "all":
+        filtered = projects
+    elif status_filter in PROJECT_FILTERS:
+        filtered = projects.filter(status__in=PROJECT_FILTERS[status_filter])
+    else:
+        status_filter = "active"
+        filtered = projects.filter(status__in=PROJECT_FILTERS["active"])
+
+    return {
+        "projects": filtered,
+        "status_filter": status_filter,
+        "counts": counts,
+        "filters": [
+            ("active", "Active", counts["active"]),
+            ("planned", "Planned", counts["planned"]),
+            ("delivered", "Delivered", counts["delivered"]),
+            ("all", "All", counts["all"]),
+        ],
+    }
 
 class GiasImportView(RuleRequiredMixin, FormView):
     permission_rule = "can_manage_portfolio"
@@ -85,10 +117,27 @@ class PortfolioView(LoginRequiredMixin, TemplateView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        query = self.request.GET.get("q", "")
+        query = self.request.GET.get("q", "").strip()
+        rows = build_portfolio(query)
+
+        trust_count = 0
+        schools_in_trusts = 0
+        standalone_count = 0
+        for row in rows:
+            if row.trust:
+                trust_count += 1
+                schools_in_trusts += len(row.children)
+            else:
+                standalone_count += 1
+
         context["query"] = query
-        context["rows"] = build_portfolio(query)
+        context["rows"] = rows
+        context["trust_count"] = trust_count
+        context["schools_in_trusts"] = schools_in_trusts
+        context["standalone_count"] = standalone_count
+        context["school_count"] = schools_in_trusts + standalone_count
         context["has_projects"] = Project.objects.exists()
+        context["customer_form"] = ProjectCustomerForm()
         return context
     
 class TrustDetailView(LoginRequiredMixin, DetailView):
@@ -104,18 +153,32 @@ class TrustDetailView(LoginRequiredMixin, DetailView):
         context = super().get_context_data(**kwargs)
         trust = self.object
         projects = trust.projects.select_related("pm").prefetch_related("schools")
-        context["tab"] = self.request.GET.get("tab", "overview")
-        context["open_projects"] = projects.filter(status__in = OPEN_STATUSES)[:5]
-        context["schools"] = (
-            School.objects.filter(projects__trust = trust).distinct()
-            .annotate(project_count = Count("projects", filter = Q(projects__trust=trust), distinct = True))
+
+        schools = (
+            School.objects.filter(projects__trust=trust).distinct()
+            .annotate(
+                active_count = Count("projects", filter = Q(projects__trust = trust, projects__status = Project.Status.ACTIVE), distinct = True),
+                open_count=Count("projects", filter=Q(projects__trust=trust, projects__status__in=OPEN_STATUSES), distinct=True,)
+            )
             .order_by("name")
         )
-        context["counts"] = {
-            "active": projects.filter(status = Project.Status.ACTIVE).count(),
-            "planned": projects.filter(status = Project.Status.PLANNING).count(),
-            "delivered": projects.filter(status = Project.Status.COMPLETED).count()
-        }
+
+        closed_schools = 0
+        for school in schools:
+            if school.status == School.Status.CLOSED:
+                closed_schools += 1
+
+        
+
+        
+        context["tab"] = self.request.GET.get("tab", "overview")
+        context["schools"] = schools
+        context["closed_schools"] = closed_schools
+        context["open_schools"] = len(schools) - closed_schools
+        context["open_projects"] = projects.filter(status__in=OPEN_STATUSES)[:5]
+        context["delivered_projects"] = projects.filter(status__in=PROJECT_FILTERS["delivered"])[:3]
+        context.update(project_filter_context(projects, self.request.GET.get("status", "active")))
+        context["counts"]["awaiting_sign_off"] = projects.filter(status = Project.Status.AWAITING_SIGN_OFF).count()
         return context
     
 class SchoolDetailView(LoginRequiredMixin, DetailView):
@@ -131,6 +194,6 @@ class SchoolDetailView(LoginRequiredMixin, DetailView):
         context = super().get_context_data(**kwargs)
         projects = self.object.projects.select_related("pm", "trust")
         context["tab"] = self.request.GET.get("tab", "overview")
-        context["projects"] = projects
+        context.update(project_filter_context(projects, self.request.GET.get("status", "active")))
         context["open_projects"] = projects.filter(status__in = OPEN_STATUSES)
         return context

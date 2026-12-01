@@ -1,0 +1,28 @@
+<div class="modal fade" id="task-modal" tabindex="-1" aria-labelledby="task-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <form method="post" action="{% url 'task_create' project.pk %}" class="modal-content" novalidate>
+      {% csrf_token %}
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="task-modal-title">Add task</h2>
+          <div class="text-secondary small">Project dates: {{ project.start_date|date:"j M Y" }} - {{ project.target_end_date|date:"j M Y" }}</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        {% include "partials/_task_field.html" with form=task_form checklist=task_checklist %}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.getElementById("task-modal").addEventListener("show.bs.modal", function (event) {
+    const button = event.relatedTarget;
+    this.querySelector("#task_milestone").value = button.dataset.milestone || "";
+  });
+</script>

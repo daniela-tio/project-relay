@@ -1,15 +1,26 @@
-{% extends 'layouts/app.html' %}
+{% extends "layouts/app.html" %}
 
-{% block title %}Home{% endblock %}
-#{% block page_title %}Home{% endblock %}
+{% block title %}Dashboard{% endblock %}
 
-{% block content %}
-<div class="card">
-  <div class="card-body">
-    <p class="mb-0">
-      Welcome, {{ user.get_full_name|default:user.username }}. You are signed in as a {{ user.get_role_display }}.
-      Your Dashboard will appear here once it's been built.
-    </p>
+{% block page_header %}
+<div class="page-header">
+  <div class="container-xl">
+    <div class="row align-items-center">
+      <div class="col">
+        <h1 class="page-title">Dashboard</h1>
+        <div class="text-secondary">Every project across Turn IT On.</div>
+      </div>
+      {% if user.can_edit_project_data %}
+      <div class="col-auto ms-auto">
+        <a href="{% url 'portfolio' %}" class="btn btn-primary">Go to portfolio</a>
+      </div>
+      {% endif %}
+    </div>
   </div>
 </div>
+{% endblock %}
+
+{% block content %}
+{% include "partials/_project_filter.html" %}
+{% include "partials/_project_table.html" with show_customer=True %}
 {% endblock %}

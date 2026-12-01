@@ -3,41 +3,36 @@
 {% block title %}Sign in{% endblock %}
 
 {% block body %}
-<div class="page page-container">
-  <div class="container container-tight py-4">
-    <h1 class="text-center mb-4">Project Relay</h1>
-    {% include 'partials/_messages.html' %}
-    <div class="card card-md">
-      <div class="card-body">
-        <h2 class="h2 text-center mb-4">Sign in to your account</h2>
-
-        {% if form.non_field_errors %}
-        <div class="alert alert-danger" role="alert">
-          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
-        </div>
-        {% endif %}
-
-        <form method="post" novalidate>
-          {% csrf_token %}
-          <div class="mb-3">
-            <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
-            <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label}}" 
-              class="form-control{% if form.username.errors %} is-invalid{% endif %}" value="{{ form.username.value|default:'' }}" autocomplete="username" autofocus>
-            {% for error in form.username.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %} 
-          </div>
-
-          <div class="mb-3">
-            <label for="{{ form.password.id_for_label}}">Password</label>
-            <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label}}"
-              class="form-control{% if form.password.error %} is-invalid{% endif %}" autocomplete="current-password">
-              {% for error in form.password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
-          </div>
-          <div class="form-footer">
-            <button type="submit" class="btn btn-primary w-100">Sign in</button>
-          </div>
-        </form>
-      </div>
+<div class="page page-center">
+  <div class="container py-5" style="max-width: 440px">
+    <div class="text-center mb-4">
+      <span class="relay-sign-in-brand">
+        <span class="relay-logo" aria-hidden="true">R</span>
+        Project Relay
+      </span>
     </div>
+
+    <form method="post" class="card" novalidate>
+      <div class="card-body p-4">
+        <h1 class="h2 text-center mb-4">Sign in to your account</h1>
+
+        {% include "partials/_messages.html" %}
+        {% if request.GET.next and not form.is_bound %}
+          <div class="alert alert-info" role="status">Please sign in to continue.</div>
+        {% endif %}
+        {% for error in form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">{{ error }}</div>
+        {% endfor %}
+
+        {% csrf_token %}
+        {% include "partials/_form_field.html" with field=form.username %}
+        {% include "partials/_form_field.html" with field=form.password %}
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <button type="submit" class="btn btn-primary w-100">Sign in</button>
+      </div>
+    </form>
+
   </div>
 </div>
 {% endblock %}

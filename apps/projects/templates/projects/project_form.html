@@ -2,18 +2,22 @@
 
 {% block title %}New Project{% endblock %}
 
-{% block content %}
+{% block page_header %}
 <div class="page-header mb-3">
-    <h1 class="page-title">New Project</h1>
-    <div class="text-secondary">
-        {% if customer.is_trust %}
-            For {{ customer.name }}
-        {% else %}    
-            For {{ customer.name }} ({{ customer.formatted_dfe_number }}){% if customer.has_trust %} · {{ customer.trust_name }}{% endif %}
-        {% endif %}
+    <div class="container-xl">
+        <h1 class="page-title">New Project</h1>
+        <div class="text-secondary">
+            {% if customer.is_trust %}
+                For {{ customer.name }}
+            {% else %}    
+                For {{ customer.name }} ({{ customer.formatted_dfe_number }}){% if customer.has_trust %} · {{ customer.trust_name }}{% endif %}
+            {% endif %}
+        </div>
     </div>
 </div>
+{% endblock %}
 
+{% block content %}
 <form method="post" novalidate>
     {% csrf_token %}
     {% if form.errors %}

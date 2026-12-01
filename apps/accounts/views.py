@@ -14,6 +14,7 @@ class SignInView(SuccessMessageMixin, LoginView):
     
     template_name = "accounts/sign_in.html"
     authentication_form = SignInForm
+    redirect_authenticated_user = True
     success_message = "Signed in successfully."
     
 class SignOutView(LogoutView):
@@ -32,6 +33,12 @@ class UserListView(RuleRequiredMixin, ListView):
     ordering = ("username",)
     template_name = "accounts/user_list.html"
     context_object_name = "users"
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["active_count"] = User.objects.filter(is_active = True).count()
+        context["inactive_count"] = User.objects.filter(is_active = False).count()
+        return context
     
 class UserCreateView(RuleRequiredMixin, SuccessMessageMixin, CreateView):
     """Creates a user. Administrators Only"""

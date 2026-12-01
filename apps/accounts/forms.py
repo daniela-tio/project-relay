@@ -22,6 +22,21 @@ class EmailNormalisationMixin:
 
 class SignInForm(AuthenticationForm):
     """Sign in form that ignores the capitalisation of usernames"""
+    error_messages = {
+        "invalid_login": "Username or password is incorrect.",
+        "inactive": "Account has been disabled. Please contact support."
+    }
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].error_messages["required"] = "Enter your username."
+        self.fields["password"].error_messages["required"] = "Enter your password."
+        self.fields["username"].widget.attrs.update(
+            {"class": "form-control", "autocomplete": "username", "autofocus": True}
+        )
+        self.fields["password"].widget.attrs.update(
+            {"class": "form-control", "autocomplete": "current-password"}
+        )
     
     def clean_username(self):
         return User.normalize_username(self.cleaned_data["username"])

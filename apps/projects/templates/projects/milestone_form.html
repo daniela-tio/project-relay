@@ -2,20 +2,25 @@
 
 {% block title %}{% if object %}Edit milestone{% else %}Add milestone{% endif %}{% endblock %}
 
-{% block content %}
-<ol class="breadcrumb mb-2">
-  <li class="breadcrumb-item"><a href="{% url 'portfolio' %}">Portfolio</a></li>
-  <li class="breadcrumb-item"><a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a></li>
-  <li class="breadcrumb-item active" aria-current="page">{% if object %}Edit milestone{% else %}Add milestone{% endif %}</li>
-</ol>
-
-<div class="page-header mb-3">
-  <h1 class="page-title">{% if object %}Edit milestone{% else %}Add milestone{% endif %}</h1>
-  <div class="text-secondary">
-    {{ project.name }} · project dates {{ project.start_date|date:"j M Y" }} - {{ project.target_end_date|date:"j M Y" }}
+{% block page_header %}
+<div class="page-header">
+  <div class="container-xl">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'portfolio' %}">Portfolio</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% if object %}Edit milestone{% else %}Add milestone{% endif %}</li>
+      </ol>
+    </nav>
+    <h1 class="page-title">{% if object %}Edit milestone{% else %}Add milestone{% endif %}</h1>
+    <div class="text-secondary">
+      {{ project.name }} · project dates {{ project.start_date|date:"j M Y" }} - {{ project.target_end_date|date:"j M Y" }}
+    </div>
   </div>
 </div>
+{% endblock %}
 
+{% block content %}
 <form method="post" novalidate>
   {% csrf_token %}
   {% if form.errors %}
@@ -28,7 +33,7 @@
     </div>
     <div class="card-footer text-end">
       <a href="{% url 'project_detail' project.pk %}" class="btn">Cancel</a>
-      <button type="submit" class="btn btn-primary">{% if object %}Save{% else %}Add{% endif %}</button>
+      <button type="submit" class="btn btn-primary">{% if object %}Save Changes{% else %}Add milestone{% endif %}</button>
     </div>
   </div>
 </form>

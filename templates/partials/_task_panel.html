@@ -1,0 +1,69 @@
+<div class="offcanvas-header border-bottom">
+  <div>
+    <h2 class="offcanvas-title" id="task-blade-title">{{ task.title }}</h2>
+    <div class="text-secondary small">
+      {{ task.school.name|default:"Trust-wide" }}{% if task.milestone %} · {{ task.milestone.name }}{% endif %}
+    </div>
+  </div>
+  <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+</div>
+
+<div class="offcanvas-body">
+  <dl class="row">
+    <dt class="col-4">Status</dt>
+    <dd class="col-8">{% if task.is_done %}<span class="badge bg-green-lt">Done</span>{% else %}<span class="badge bg-secondary-lt">Open</span>{% endif %}</dd>
+    <dt class="col-4">Priority</dt>
+    <dd class="col-8">{{ task.get_priority_display }}</dd>
+    <dt class="col-4">Dates</dt>
+    <dd class="col-8">{{ task.start_date|date:"D j M Y" }} - {{ task.due_date|date:"D j M Y" }}</dd>
+    {% if task.start_time %}
+    <dt class="col-4">Time</dt>
+    <dd class="col-8">{{ task.start_time|time:"H:i" }} - {{ task.end_time|time:"H:i" }}</dd>
+    {% endif %}
+    <dt class="col-4">Where</dt>
+    <dd class="col-8">{{ task.get_where_display }}{% if task.location %} · {{ task.location }}{% endif %}</dd>
+    {% if task.site_contact %}
+    <dt class="col-4">Site contact</dt>
+    <dd class="col-8">{{ task.site_contact }}</dd>
+    {% endif %}
+    <dt class="col-4">Assigned</dt>
+    <dd class="col-8">
+      {% for person in task.assignees.all %}
+        <div class="d-flex align-items-center gap-2 mb-1"><span class="avatar avatar-sm bg-primary-lt">{{ person.initials }}</span>{{ person }}</div>
+      {% empty %}<span class="badge bg-secondary-lt">Unassigned</span>{% endfor %}
+    </dd>
+    {% if task.halo_url %}
+    <dt class="col-4">Halo</dt>
+    <dd class="col-8"><a href="{{ task.halo_url }}" target="_blank" rel="noopener noreferrer">Open in Halo <i class="ti ti-external-link" aria-hidden="true"></i></a></dd>
+    {% endif %}
+  </dl>
+
+  {% if task.description %}
+  <h3 class="h4 mt-3">Description</h3>
+  <div class="text-secondary">{{ task.description|linebreaks }}</div>
+  {% endif %}
+
+  <h3 class="h4 mt-3">Checklist</h3>
+  {% for item in task.checklist_items.all %}
+    <div class="d-flex align-items-center gap-2 mb-1">
+      {% if can_tick %}
+        <form method="post" action="{% url 'checklist_item_toggle' item.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-icon btn-sm{% if item.done %} btn-ghost-success{% endif %}"
+                  aria-label="{% if item.done %}Untick{% else %}Tick{% endif %} {{ item.text }}"><i class="ti {% if item.done %}ti-square-check{% else %}ti-square{% endif %}" aria-hidden="true"></i></button>
+        </form>
+      {% else %}
+        <i class="ti {% if item.done %}ti-square-check text-success{% else %}ti-square text-secondary{% endif %}" aria-hidden="true"></i>
+      {% endif %}
+      <span{% if item.done %} class="text-decoration-line-through text-secondary"{% endif %}>{{ item.text }}</span>
+    </div>
+  {% empty %}
+    <div class="text-secondary small">No checklist for this task.</div>
+  {% endfor %}
+</div>
+
+{% if user.can_edit_project_data and not task.project.is_read_only %}
+<div class="border-top p-3 text-end">
+  <a href="{% url 'task_update' task.pk %}" class="btn btn-primary">Edit task</a>
+</div>
+{% endif %}

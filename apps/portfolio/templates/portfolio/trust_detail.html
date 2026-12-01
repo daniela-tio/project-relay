@@ -2,52 +2,66 @@
 
 {% block title %}{{ trust.name }}{% endblock %}
 
-{% block content %}
-<ol class="breadcrumb mb-2">
-  <li class="breadcrumb-item"><a href="{% url 'portfolio' %}">Portfolio</a></li>
-  <li class="breadcrumb-item active" aria-current="page">{{ trust.name }}</li>
-</ol>
-
-<div class="page-header mb-3">
-  <div class="row align-items-center">
-    <div class="col">
-      <h1 class="page-title">{{ trust.name }}</h1>
-      <div class="text-secondary small mt-1">
-        {% if trust.short_name %}Short name <strong>{{ trust.short_name }}</strong> · {% endif %}
-        {% if trust.gias_code %}Trust code <strong>{{ trust.gias_code }}</strong> · {% endif %}
-        {{ trust.get_trust_type_display }} · {% if trust.is_manual %}Manual{% else %}GIAS{% endif %}
+{% block page_header %}
+<div class="page-header">
+  <div class="container-xl">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'portfolio' %}">Portfolio</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ trust.name }}</li>
+      </ol>
+    </nav>
+    <div class="row align-items-center">
+      <div class="col">
+        <h1 class="page-title">{{ trust.name }}</h1>
+        <div class="text-secondary small mt-1">
+          {% if trust.short_name %}Short name <strong>{{ trust.short_name }}</strong> · {% endif %}
+          {% if trust.gias_code %}Trust code <strong>{{ trust.gias_code }}</strong> · {% endif %}
+          {{ trust.get_trust_type_display }} ·
+          <span class="badge badge-outline text-secondary">{% if trust.is_manual %}Manual{% else %}GIAS{% endif %}</span>
+        </div>
       </div>
+      {% if user.can_edit_project_data %}
+      <div class="col-auto ms-auto">
+        <a href="{% url 'project_create' %}?trust={{ trust.pk }}" class="btn btn-primary">Create project</a>
+      </div>
+      {% endif %}
     </div>
-    {% if user.can_edit_project_data %}
-    <div class="col-auto ms-auto">
-      <a href="{% url 'project_create' %}?trust={{ trust.pk }}" class="btn btn-primary">New project</a>
-    </div>
-    {% endif %}
   </div>
 </div>
+{% endblock %}
 
+{% block content %}
 <ul class="nav nav-tabs mb-3">
   <li class="nav-item"><a class="nav-link{% if tab == 'overview' %} active{% endif %}" href="?tab=overview">Overview</a></li>
-  <li class="nav-item"><a class="nav-link{% if tab == 'schools' %} active{% endif %}" href="?tab=schools">Schools <span class="badge ms-1">{{ schools|length }}</span></a></li>
-  <li class="nav-item"><a class="nav-link{% if tab == 'projects' %} active{% endif %}" href="?tab=projects">Projects <span class="badge ms-1">{{ projects|length }}</span></a></li>
+  <li class="nav-item"><a class="nav-link{% if tab == 'schools' %} active{% endif %}" href="?tab=schools">Schools <span class="badge bg-secondary-lt ms-1">{{ schools|length }}</span></a></li>
+  <li class="nav-item"><a class="nav-link{% if tab == 'projects' %} active{% endif %}" href="?tab=projects">Projects <span class="badge bg-secondary-lt ms-1">{{ counts.all }}</span></a></li>
 </ul>
 
 {% if tab == "schools" %}
   <div class="card">
     <div class="table-responsive">
       <table class="table card-table table-vcenter">
-        <thead><tr><th>School</th><th>DFE number</th><th>Town</th><th>Projects</th><th>Status</th></tr></thead>
+        <thead><tr><th>School</th><th>DFE no.</th><th>URN</th><th>Phase</th><th>Town</th><th>Active projects</th><th>Source</th><th>Status</th></tr></thead>
         <tbody>
           {% for school in schools %}
           <tr>
-            <td><a href="{% url 'school_detail' school.pk %}">{{ school.name }}</a></td>
+            <td>
+              <a href="{% url 'school_detail' school.pk %}"><strong>{{ school.name }}</strong></a>
+              {% if school.status == "closed" and school.open_count %}
+                <div class="small text-danger">{{ school.open_count }} open project{{ school.open_count|pluralize }}</div>
+              {% endif %}
+            </td>
             <td>{{ school.formatted_dfe_number }}</td>
-            <td>{{ school.town|default:"—" }}</td>
-            <td>{{ school.project_count }}</td>
+            <td>{{ school.urn|default:"-" }}</td>
+            <td>{{ school.phase|default:"-" }}</td>
+            <td>{{ school.town|default:"-" }}</td>
+            <td>{{ school.active_count }}</td>
+            <td><span class="badge badge-outline text-secondary">{% if school.is_manual %}Manual{% else %}GIAS{% endif %}</span></td>
             <td>{% include "partials/_school_status_badge.html" %}</td>
           </tr>
           {% empty %}
-          <tr><td colspan="5" class="text-secondary">This trust's projects are for its central team only.</td></tr>
+          <tr><td colspan="8" class="text-secondary">This trust's projects are for its central team only.</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -55,21 +69,24 @@
   </div>
 
 {% elif tab == "projects" %}
+  {% include "partials/_project_filter.html" %}
   {% include "partials/_project_table.html" %}
 
 {% else %}
   <div class="row row-cards mb-3">
-    <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body">
+    <div class="col-sm-6 col-lg-3"><div class="card card-sm h-100"><div class="card-body">
       <div class="text-secondary small">Schools</div><div class="h2 mb-0">{{ schools|length }}</div>
+      <div class="text-secondary small">{{ open_schools }} open · {{ closed_schools }} closed</div>
     </div></div></div>
-    <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body">
+    <div class="col-sm-6 col-lg-3"><div class="card card-sm h-100"><div class="card-body">
       <div class="text-secondary small">Active projects</div><div class="h2 mb-0">{{ counts.active }}</div>
     </div></div></div>
-    <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body">
+    <div class="col-sm-6 col-lg-3"><div class="card card-sm h-100"><div class="card-body">
       <div class="text-secondary small">Planned</div><div class="h2 mb-0">{{ counts.planned }}</div>
     </div></div></div>
-    <div class="col-sm-6 col-lg-3"><div class="card card-sm"><div class="card-body">
+    <div class="col-sm-6 col-lg-3"><div class="card card-sm h-100"><div class="card-body">
       <div class="text-secondary small">Delivered</div><div class="h2 mb-0">{{ counts.delivered }}</div>
+      {% if counts.awaiting_sign_off %}<div class="text-secondary small">{{ counts.awaiting_sign_off }} awaiting sign-off</div>{% endif %}
     </div></div></div>
   </div>
 
@@ -83,6 +100,20 @@
         {% include "partials/_project_list_item.html" %}
       {% empty %}
         <div class="list-group-item text-secondary">No active or planned projects for this trust.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card mt-3">
+    <div class="card-header">
+      <h3 class="card-title">Recently delivered</h3>
+      <div class="card-actions"><a href="?tab=projects&status=delivered">View all delivered</a></div>
+    </div>
+    <div class="list-group list-group-flush">
+      {% for project in delivered_projects %}
+        {% include "partials/_project_list_item.html" %}
+      {% empty %}
+        <div class="list-group-item text-secondary">No delivered projects yet.</div>
       {% endfor %}
     </div>
   </div>

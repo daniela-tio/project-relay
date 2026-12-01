@@ -2,59 +2,78 @@
 
 {% block title %}{{ project.name }}{% endblock %}
 
-{% block content %}
-{% with schools=project.schools.all %}
-<ol class="breadcrumb mb-2">
-  <li class="breadcrumb-item"><a href="{% url 'portfolio' %}">Portfolio</a></li>
-  {% if project.trust %}
-    <li class="breadcrumb-item"><a href="{% url 'trust_detail' project.trust.pk %}">{{ project.trust.name }}</a></li>
-  {% elif schools %}
-    <li class="breadcrumb-item"><a href="{% url 'school_detail' schools.0.pk %}">{{ schools.0.name }}</a></li>
-  {% endif %}
-  <li class="breadcrumb-item active" aria-current="page">{{ project.name }}</li>
-</ol>
-
-<div class="page-header mb-3">
-  <div class="row align-items-center">
-    <div class="col">
-      <div class="small text-secondary">
-        {% if project.trust %}{{ project.trust.name }}{% elif schools %}{{ schools.0.name }}{% endif %}
-        {% if project.scope == "trust_wide" %}<span class="badge bg-secondary-lt ms-1">Trust-wide · {{ schools|length }} school{{ schools|length|pluralize }}</span>
-        {% elif project.scope == "selected" %}<span class="badge bg-secondary-lt ms-1">Selected schools · {{ schools|length }}</span>
-        {% elif project.scope == "central" %}<span class="badge bg-secondary-lt ms-1">Trust central team only</span>{% endif %}
-      </div>
-      <h1 class="page-title mt-1">
-        {{ project.name }}
-        <span class="ms-2">{% include "partials/_project_status_badge.html" %}</span>
-      </h1>
-    </div>
-    {% if user.can_edit_project_data %}
-    <div class="col-auto ms-auto d-flex gap-2">
-      {% if not project.is_read_only %}
-      <a href="{% url 'project_update' project.pk %}" class="btn">Edit project</a>
-      {% endif %}
-      <div class="dropdown">
-        <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-          Change status
-        </button>
-        <div class="dropdown-menu dropdown-menu-end">
-          {% for option in project.status_options %}
-            {% if option.confirmation %}
-              <button type="button" class="dropdown-item"
-                      data-bs-toggle="modal" data-bs-target="#confirm-{{ option.value }}">{{ option.label }}</button>
-            {% else %}
-              <form method="post" action="{% url 'project_status' project.pk %}">
-                {% csrf_token %}
-                <button type="submit" name="status" value="{{ option.value }}" class="dropdown-item">{{ option.label }}</button>
-              </form>
-            {% endif %}
-          {% endfor %}
+{% block page_header %}
+<div class="page-header">
+  <div class="container-xl">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'portfolio' %}">Portfolio</a></li>
+        {% if project.trust %}
+          <li class="breadcrumb-item"><a href="{% url 'trust_detail' project.trust.pk %}">{{ project.trust.name }}</a></li>
+        {% elif schools %}
+          <li class="breadcrumb-item"><a href="{% url 'school_detail' schools.0.pk %}">{{ schools.0.name }}</a></li>
+        {% endif %}
+        <li class="breadcrumb-item active" aria-current="page">{{ project.name }}</li>
+      </ol>
+    </nav>
+    <div class="row align-items-center">
+      <div class="col">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          {% if project.trust %}
+            <a href="{% url 'trust_detail' project.trust.pk %}" class="badge badge-outline text-primary">
+              <i class="ti ti-building me-1" aria-hidden="true"></i>{{ project.trust.name }}
+            </a>
+          {% elif schools %}
+            <a href="{% url 'school_detail' schools.0.pk %}" class="badge badge-outline text-primary">
+              <i class="ti ti-school me-1" aria-hidden="true"></i>{{ schools.0.name }}
+            </a>
+          {% endif %}
+          {% if project.scope == "trust_wide" %}<span class="badge bg-secondary-lt">Trust-wide · {{ schools|length }} school{{ schools|length|pluralize }}</span>
+          {% elif project.scope == "selected" %}<span class="badge bg-secondary-lt">Selected schools · {{ schools|length }}</span>
+          {% elif project.scope == "central" %}<span class="badge bg-secondary-lt">Trust central team only</span>{% endif %}
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <h1 class="page-title">{{ project.name }}</h1>
+          {% include "partials/_project_status_badge.html" %}
         </div>
       </div>
+      {% if user.can_edit_project_data %}
+      <div class="col-auto ms-auto d-flex gap-2">
+        {% if not project.is_read_only %}
+        <a href="{% url 'project_update' project.pk %}" class="btn">Edit project</a>
+        {% endif %}
+        <div class="dropdown">
+          <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            Change status
+          </button>
+          <div class="dropdown-menu dropdown-menu-end">
+            {% for option in project.status_options %}
+              {% if option.confirmation %}
+                <button type="button" class="dropdown-item"
+                        data-bs-toggle="modal" data-bs-target="#confirm-{{ option.value }}">{{ option.label }}</button>
+              {% else %}
+                <form method="post" action="{% url 'project_status' project.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" name="status" value="{{ option.value }}" class="dropdown-item">{{ option.label }}</button>
+                </form>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
     </div>
-    {% endif %}
   </div>
 </div>
+{% endblock %}
+
+{% block content %}
+
+{% if project.is_read_only %}
+<div class="alert alert-info" role="status">
+  This project is {{ project.get_status_display|lower }} and read-only. {% if user.can_edit_project_data %} To make changes, reopen from Change status.{% endif %}
+</div>
+{% endif %}
 
 <ul class="nav nav-tabs mb-3">
   <li class="nav-item"><a class="nav-link{% if tab == 'overview' %} active{% endif %}" href="?tab=overview">Overview</a></li>
@@ -87,8 +106,8 @@
         <h3 class="card-title">Milestones</h3>
         {% if user.can_edit_project_data and not project.is_read_only %}
         <div class="card-actions">
-          <a href="{% url 'milestone_create' project.pk %}" class="btn btn-sm">Add milestone</a>
-          <a href="{% url 'task_create' project.pk %}" class="btn btn-sm">Add task</a>
+          <a href="{% url 'milestone_create' project.pk %}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#milestone-modal">Add milestone</a>
+          <a href="{% url 'task_create' project.pk %}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#task-modal">Add task</a>
         </div>
         {% endif %}
       </div>
@@ -100,11 +119,11 @@
             <div class="col-auto">
               {% if milestone.completed_at %}
                 <button type="button" class="btn btn-icon btn-sm btn-ghost-success" aria-label="Reopen {{ milestone.name }}"
-                        data-bs-toggle="modal" data-bs-target="#{{ milestone.reopen_modal_id}}">✓</button>
+                        data-bs-toggle="modal" data-bs-target="#{{ milestone.reopen_modal_id }}"><i class="ti ti-circle-check" aria-hidden="true"></i></button>
               {% else %}
                 <form method="post" action="{% url 'milestone_toggle' milestone.pk %}">
                   {% csrf_token %}
-                  <button type="submit" class="btn btn-icon btn-sm" aria-label="Mark {{ milestone.name }} complete">○</button>
+                  <button type="submit" class="btn btn-icon btn-sm" aria-label="Mark {{ milestone.name }} complete"><i class="ti ti-circle" aria-hidden="true"></i></button>
                 </form>
               {% endif %}
             </div>
@@ -121,7 +140,7 @@
             </div>
             {% if user.can_edit_project_data and not project.is_read_only %}
             <div class="col-auto">
-              <a href="{% url 'milestone_update' milestone.pk %}" class="btn btn-sm">Edit</a>
+              <a href="{% url 'milestone_update' milestone.pk %}" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#milestone-modal" data-action="{% url 'milestone_update' milestone.pk %}" data-name="{{ milestone.name }}" data-due="{{ milestone.due_date|date:'Y-m-d' }}">Edit</a>
               <button type="button" class="btn btn-sm btn-ghost-danger"
                       data-bs-toggle="modal" data-bs-target="#{{ milestone.delete_modal_id }}">Delete</button>
             </div>
@@ -141,15 +160,29 @@
       <div class="card-body">
         <dl class="row mb-0">
           <dt class="col-4">Dates</dt>
-          <dd class="col-8">{{ project.start_date|date:"D j M Y" }} – {{ project.target_end_date|date:"D j M Y" }}</dd>
+          <dd class="col-8">{{ project.start_date|date:"D j M Y" }} - {{ project.target_end_date|date:"D j M Y" }}</dd>
           <dt class="col-4">PM</dt>
-          <dd class="col-8">{{ project.pm.get_full_name|default:project.pm.username }}</dd>
+          <dd class="col-8 d-flex align-items-center gap-2">
+            <span class="avatar avatar-sm bg-primary-lt">{{ project.pm.initials }}</span>{{ project.pm }}
+          </dd>
           <dt class="col-4">Tech Lead</dt>
-          <dd class="col-8">{% if project.tech_lead %}{{ project.tech_lead.get_full_name|default:project.tech_lead.username }}{% else %}<span class="text-secondary">None yet</span>{% endif %}</dd>
+          <dd class="col-8 d-flex align-items-center gap-2">
+            {% if project.tech_lead %}
+              <span class="avatar avatar-sm bg-primary-lt">{{ project.tech_lead.initials }}</span>{{ project.tech_lead }}
+            {% else %}<span class="text-secondary">None yet</span>{% endif %}
+          </dd>
           <dt class="col-4">Team</dt>
           <dd class="col-8 mb-0">
-            {% for tech in project.techs %}{{ tech.get_full_name|default:tech.username }}{% if not forloop.last %}, {% endif %}
-            {% empty %}<span class="text-secondary">No techs yet</span>{% endfor %}
+            {% if project.techs %}
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-list avatar-list-stacked">
+                  {% for tech in project.techs %}
+                    <span class="avatar avatar-xs bg-primary-lt" title="{{ tech }}">{{ tech.initials }}<span class="visually-hidden"> {{ tech }}</span></span>
+                  {% endfor %}
+                </div>
+                <span class="text-secondary small">{{ project.techs|length }} tech{{ project.techs|length|pluralize }}</span>
+              </div>
+            {% else %}<span class="text-secondary">No techs yet</span>{% endif %}
           </dd>
         </dl>
       </div>
@@ -177,7 +210,7 @@
         {% for label, url in project.halo_links %}
           <div class="list-group-item d-flex justify-content-between">
             <span class="text-secondary">{{ label }}</span>
-            {% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">Open ↗</a>{% else %}<span class="text-secondary">—</span>{% endif %}
+            {% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">Open ↗</a>{% else %}<span class="text-secondary">-</span>{% endif %}
           </div>
         {% endfor %}
       </div>
@@ -189,26 +222,10 @@
 
 {% if user.can_edit_project_data %}
   {% for option in project.status_options %}
-    {% if option.confirmation %}
-    <div class="modal modal-blur fade" id="confirm-{{ option.value }}" tabindex="-1"
-         aria-labelledby="confirm-{{ option.value }}-title" aria-hidden="true">
-      <div class="modal-dialog modal-sm modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-body">
-            <h3 class="modal-title" id="confirm-{{ option.value }}-title">{{ option.label }}?</h3>
-            <p class="text-secondary mb-0">{{ option.confirmation }}</p>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">Go back</button>
-            <form method="post" action="{% url 'project_status' project.pk %}">
-              {% csrf_token %}
-              <button type="submit" name="status" value="{{ option.value }}"
-                      class="btn {% if option.value == 'cancelled' %}btn-danger{% else %}btn-primary{% endif %}">{{ option.label }}</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
+    {% if option.value == "cancelled" %}
+      {% include "partials/_confirm_modal.html" with modal_id="confirm-"|add:option.value title=option.label|add:"?" message=option.confirmation action_url=status_url button=option.label field_name="status" field_value=option.value danger=True %}
+    {% elif option.confirmation %}
+      {% include "partials/_confirm_modal.html" with modal_id="confirm-"|add:option.value title=option.label|add:"?" message=option.confirmation action_url=status_url button=option.label field_name="status" field_value=option.value %}
     {% endif %}
   {% endfor %}
 {% endif %}
@@ -222,5 +239,8 @@
   {% endfor %}
 {% endif %}
 
-{% endwith %}
+{% if user.can_edit_project_data and not project.is_read_only %}
+  {% include "partials/_milestone_modal.html" %}
+  {% include "partials/_task_modal.html" %}
+{% endif %}
 {% endblock %}

@@ -2,27 +2,34 @@
 
 {% block title %}Portfolio{% endblock %}
 
-{% block content %}
+{% block page_header %}
 <div class="page-header">
-    <div class="row align-items-center">
-        <div class="col">
-            <h1 class="page-title">Portfolio</h1>
-            <div class="text-secondary">Trusts and Schools with projects.</div>
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h1 class="page-title">Portfolio</h1>
+                <div class="text-secondary">
+                    {{ trust_count }} trust{{ trust_count|pluralize }} · {{ school_count }} school{{ school_count|pluralize }}
+                    ({{ schools_in_trusts }} in trusts, {{ standalone_count }} standalone)
+                </div>
+            </div>
+            {% if user.can_edit_project_data %}
+            <div class="col-auto ms-auto">
+                <a href="{% url 'project_customer' %}" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#create-project-modal">Create project</a>
+            </div>
+            {% endif %}
         </div>
-        {% if user.can_edit_project_data %}
-        <div class="col-auto ms-auto">
-            <a href="{% url 'project_customer' %}" class="btn btn-primary">Create project</a>
-        </div>
-        {% endif %}
     </div>
 </div>
+{% endblock %}
 
+{% block content %}
 {% if not has_projects %}
     <div class="empty">
         <p class="empty-title">No projects yet</p>
-        <p class="emtpy-subtitle text-subtitle">Trusts and schools appear here one they have a project.</p>
+        <p class="empty-subtitle text-subtitle">Trusts and schools appear here one they have a project.</p>
         {% if user.can_edit_project_data %}
-        <div class="empty-action"><a href="{% url 'project_customer' %}" class="btn btn-primary">Create project</a></div>
+        <div class="empty-action"><a href="{% url 'project_customer' %}" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#create-project-modal">Create project</a></div>
         {% endif %}
     </div>
 {% else %}
@@ -46,23 +53,25 @@
                         <td>
                             <button 
                                 type="button" 
-                                class="btn btn-ghost-secondary btn-icon bt-sm" 
+                                class="btn btn-ghost-secondary btn-icon btn-sm" 
                                 data-toggle-schools="trust-{{ row.trust.pk }}"
                                 aria-expanded="{% if query %}true{% else %}false{% endif %}"
                                 aria-controls="trust-{{ row.trust.pk }}"
                                 aria-label="Show schools in {{ row.name }}"
                                 >
-                                    {% if query %}⌄{% else %}›{% endif %}
+                                    <i class="ti {% if query %}ti-chevron-down{% else %}ti-chevron-right{% endif %}" aria-hidden="true"></i>
                                 </button>
                         </td>
                         <td>
                             <a href="{% url 'trust_detail' row.trust.pk %}"><strong>{{ row.name }}</strong></a>
-                            <div class="small text-secondary">Trust · {{ row.schools|length }} school{{ row.schools|length|pluralize }}</div>
+                            <div class="small text-secondary">
+                                Trust · {{ row.schools|length }} school{{ row.schools|length|pluralize }}{% if row.closed_schools %} · {{ row.closed_schools }} closed{% endif %}
+                            </div>
                         </td>
                         <td>{{ row.trust.gias_code|default:"-" }}</td>
                         <td class="text-secondary">-</td>
                         <td>{{ row.active_projects }}</td>
-                        <td>{% if row.trust.is_manual %}Manual{% else %}GIAS{% endif %}</td>
+                        <td><span class="badge badge-outline text-secondary">{% if row.trust.is_manual %}Manual{% else %}GIAS{% endif %}</span></td>
                         <td class="text-secondary">-</td>
                     </tr>
                 </tbody>
@@ -73,7 +82,7 @@
                 </tbody>
                 {% else %}
                 <tbody>
-                    {% include "partials/_portfolio_school_row.html" with row=row indent=True %}
+                    {% include "partials/_portfolio_school_row.html" with row=row indent=False %}
                 </tbody>
                 {% endif %}
             {% empty %}
@@ -81,17 +90,26 @@
             {% endfor %}
             </table>
         </div>
+        <div class="card-footer text-secondary small">
+            {{ rows|length }} top-level row{{ rows|length|pluralize }}, A-Z
+        </div>
     </div>
 {% endif %}
 <script>
   document.querySelectorAll("[data-toggle-schools]").forEach(function (button) {
     button.addEventListener("click", function () {
-      var schools = document.getElementById(button.dataset.toggleSchools);
-      var opening = schools.hidden;
+      const schools = document.getElementById(button.dataset.toggleSchools);
+      const opening = schools.hidden;
       schools.hidden = !opening;
       button.setAttribute("aria-expanded", opening);
-      button.textContent = opening ? "⌄" : "›";
+      const icon = button.querySelector("i");
+      icon.classList.toggle("ti-chevron-down", opening);
+      icon.classList.toggle("ti-chevron-right", !opening);
     });
   });
 </script>
+
+{% if user.can_edit_project_data %}
+    {% include "partials/_create_project_model.html" %}
+{% endif %}
 {% endblock %}

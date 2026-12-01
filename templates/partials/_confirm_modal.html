@@ -9,6 +9,7 @@
         <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">Go back</button>
         <form method="post" action="{{ action_url }}">
           {% csrf_token %}
+          {% if field_name %}<input type="hidden" name="{{ field_name }}" value="{{ field_value }}">{% endif %}
           <button type="submit" class="btn {% if danger %}btn-danger{% else %}btn-primary{% endif %}">{{ button }}</button>
         </form>
       </div>

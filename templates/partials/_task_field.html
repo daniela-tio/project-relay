@@ -1,0 +1,74 @@
+<div class="row row-cards">
+    <div class="col-lg-7">
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">{% include "partials/_form_field.html" with field=form.school %}</div>
+            <div class="col-md-6">{% include "partials/_form_field.html" with field=form.milestone %}</div>
+          </div>
+          {% include "partials/_form_field.html" with field=form.title %}
+          {% include "partials/_form_field.html" with field=form.description %}
+          <div class="row">
+            <div class="col-md-4">{% include "partials/_form_field.html" with field=form.priority %}</div>
+            <div class="col-md-4">{% include "partials/_form_field.html" with field=form.start_date %}</div>
+            <div class="col-md-4">{% include "partials/_form_field.html" with field=form.due_date %}</div>
+          </div>
+          <div class="row">
+            <div class="col-md-4">{% include "partials/_form_field.html" with field=form.start_time %}</div>
+            <div class="col-md-4">{% include "partials/_form_field.html" with field=form.end_time %}</div>
+          </div>
+
+          <div class="mb-3">
+            <div class="form-label">Where</div>
+            {% for radio in form.where %}
+            <label class="form-check form-check-inline">
+              {{ radio.tag }}<span class="form-check-label">{{ radio.choice_label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <div class="row">
+            <div class="col-md-6">{% include "partials/_form_field.html" with field=form.location %}</div>
+            <div class="col-md-6">{% include "partials/_form_field.html" with field=form.site_contact %}</div>
+          </div>
+          {% include "partials/_form_field.html" with field=form.halo_url %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card mb-3">
+        <div class="card-header"><h3 class="card-title">Assignees</h3></div>
+        <div class="card-body">
+          {% for checkbox in form.assignees %}
+          <label class="form-check">
+            {{ checkbox.tag }}<span class="form-check-label">{{ checkbox.choice_label }}</span>
+          </label>
+          {% empty %}
+          <div class="text-secondary small">Add a team to the project first.</div>
+          {% endfor %}
+          {% for error in form.assignees.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          <div class="form-hint">Only people on this project can be assigned.</div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header"><h3 class="card-title">Checklist</h3></div>
+        <div class="card-body">
+          {{ checklist.management_form }}
+          {% for item in checklist %}
+            {{ item.id }}
+            <div class="d-flex gap-2 align-items-start mb-2">
+              <div class="flex-fill">
+                {{ item.text }}
+                {% for error in item.text.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </div>
+              {% if item.instance.pk %}
+              <label class="form-check mt-2">{{ item.DELETE }}<span class="form-check-label small">Remove</span></label>
+              {% endif %}
+            </div>
+          {% endfor %}
+          <div class="form-hint">Blank rows are ignored. Save to get more empty rows.</div>
+        </div>
+      </div>
+    </div>
+</div>

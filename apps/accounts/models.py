@@ -34,6 +34,12 @@ class User(AbstractUser):
     def __str___(self):
         return self.get_full_name() or self.username
     
+    @property
+    def initials(self):
+        if self.first_name or self.last_name:
+            return f"{self.first_name[:1]}{self.last_name[:1]}".upper()
+        return self.username[:2].upper()
+    
     # Role checks
     @property
     def is_administrator(self):

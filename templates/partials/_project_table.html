@@ -1,18 +1,21 @@
 <div class="card">
   <div class="table-responsive">
     <table class="table card-table table-vcenter">
-      <thead><tr><th>Project</th><th>Scope</th><th>Dates</th><th>PM</th><th>Status</th></tr></thead>
+      <thead><tr><th>Project</th>{% if show_customer %}<th>Customer</th>{% endif %}<th>Scope</th><th>Dates</th><th>PM</th><th>Status</th></tr></thead>
       <tbody>
         {% for project in projects %}
         <tr>
           <td><a href="{% url 'project_detail' project.pk %}"><strong>{{ project.name }}</strong></a></td>
+          {% if show_customer %}
+          <td>{% if project.trust %}{{ project.trust.name }}{% else %}{{ project.schools.all.0.name }}{% endif %}</td>
+          {% endif %}
           <td>{{ project.get_scope_display }}</td>
-          <td class="small">{{ project.start_date|date:"j M Y" }} – {{ project.target_end_date|date:"j M Y" }}</td>
-          <td>{{ project.pm.get_full_name|default:project.pm.username }}</td>
+          <td class="small">{{ project.start_date|date:"j M Y" }} - {{ project.target_end_date|date:"j M Y" }}</td>
+          <td>{{ project.pm }}</td>
           <td>{% include "partials/_project_status_badge.html" %}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="5" class="text-secondary">No projects yet.</td></tr>
+        <td colspan="6" class="text-secondary text-center py-4">No projects here.</td>
         {% endfor %}
       </tbody>
     </table>

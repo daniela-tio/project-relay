@@ -486,14 +486,14 @@ class TrustAndSchoolPageTests(TestCase):
         self.make_project([self.oakfield, self.riverside])
         schools = list(self.client.get(self.trust_url("schools")).context["schools"])
         self.assertEqual([s.name for s in schools], ["Oakfield Primary", "Riverside Academy"])
-        self.assertEqual([s.project_count for s in schools], [2, 1])
+        self.assertEqual([s.open_count for s in schools], [2, 1])
 
     def test_overview_counts_projects_by_status(self):
         self.make_project([self.oakfield], status=Project.Status.ACTIVE)
         self.make_project([self.oakfield], status=Project.Status.PLANNING)
         self.make_project([self.oakfield], status=Project.Status.COMPLETED)
         counts = self.client.get(self.trust_url()).context["counts"]
-        self.assertEqual(counts, {"active": 1, "planned": 1, "delivered": 1})
+        self.assertEqual(counts, {"active": 1, "planned": 1, "delivered": 1, "all": 3, "awaiting_sign_off": 0})
 
     def test_central_only_trust_says_so_on_schools_tab(self):
         self.make_project(scope=Project.Scope.CENTRAL)

@@ -187,7 +187,7 @@ class ProjectStatusRuleTests(TestCase):
             S.PLANNING: [S.ACTIVE, S.CANCELLED],
             S.ACTIVE: [S.ON_HOLD, S.AWAITING_SIGN_OFF, S.CANCELLED],
             S.ON_HOLD: [S.ACTIVE, S.CANCELLED],
-            S.AWAITING_SIGN_OFF: [S.ACTIVE],
+            S.AWAITING_SIGN_OFF: [S.ACTIVE, S.COMPLETED],
             S.COMPLETED: [S.ACTIVE],
             S.CANCELLED: [S.PLANNING],
         }

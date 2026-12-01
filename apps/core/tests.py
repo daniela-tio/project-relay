@@ -38,9 +38,9 @@ class LayoutTests(TestCase):
         
     def test_administrator_menu_only_for_administrators(self):
         self.client.force_login(self.admin)
-        self.assertContains(self.client.get(reverse("home")), "Administration")
+        self.assertContains(self.client.get(reverse("home")), 'id="admin-menu"')
         self.client.force_login(self.tech)
-        self.assertNotContains(self.client.get(reverse("home")), "Administration")
+        self.assertNotContains(self.client.get(reverse("home")), 'id="admin-menu"')
         
     def test_sign_out_asks_for_confirmation(self):
         self.client.force_login(self.tech)

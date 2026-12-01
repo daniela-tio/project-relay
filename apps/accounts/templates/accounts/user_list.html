@@ -1,41 +1,70 @@
 {% extends "layouts/app.html" %}
 
 {% block title %}Users{% endblock %}
-{% block page_header %}Users{% endblock %}
+
+{% block page_header %}
+<div class="page-header">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col">
+                <h1 class="page-title">Users</h1>
+                <div class="text-secondary">{{ active_count }} active · {{ inactive_count }} deactivated</div>
+            </div>
+            <div class="col-auto ms-auto">
+                <a href="{% url 'user_create' %}" class="btn btn-primary">Add user</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
 
 {% block content %}
-<div class="mb-3 text-end">
-    <a href="{% url 'user_create' %}" class="btn btn-primary">Add user</a>
-</div>
 <div class="card">
     <div class="table-responsive">
         <table class="table card-table table-vcenter">
             <thead>
-                <tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th class="w-1"></th></tr>
+                <tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Last sign-in</th><th><span class="visually-hidden">Actions</span></th></tr>
             </thead>
             <tbody>
                 {% for account in users %}
-                <tr>
+                <tr{% if not account.is_active %} class="text-secondary"{% endif %}>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="avatar avatar-sm {% if account.is_active %}bg-primary-lt{% else %}bg-secondary-lt{% endif %}">{{ account.initials }}</span>
+                            <strong>{{ account }}</strong>{% if account == user %} <span class="text-secondary small">(you)</span>{% endif %}
+                        </div>
+                    </td>
                     <td>{{ account.username }}</td>
-                    <td>{{ account.get_full_name|default:"-" }}</td>
+                    <td>{{ account.email|default:"-" }}</td>
                     <td>{{ account.get_role_display }}</td>
                     <td>
                         {% if account.is_active %}<span class="badge bg-green-lt">Active</span>
-                        {% else %}<span class="badge bg-secondary-lt">Inactive</span>{% endif %}
+                        {% else %}<span class="badge bg-secondary-lt">Deactivated</span>{% endif %}
                     </td>
-                    <td class="text-nowrap">
+                    <td class="small">{{ account.last_login|date:"j M Y, H:i"|default:"Never" }}</td>
+                    <td class="text-end text-nowrap">
                         <a href="{% url 'user_update' account.pk %}" class="btn btn-sm">Edit</a>
-                        <a href="{% url 'user_set_password' account.pk %}" class="btn btn-sm">Set Password</a>
+                        <a href="{% url 'user_set_password' account.pk %}" class="btn btn-sm">Set password</a>
                         {% if account != user %}
-                        <a href="{% url 'user_delete' account.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        <a href="{% url 'user_delete' account.pk %}" class="btn btn-sm btn-ghost-danger"
+                           data-bs-toggle="modal" data-bs-target="#delete-user-{{ account.pk }}">Delete</a>
                         {% endif %}
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="5" class="text-secondary">No users yet.</td></tr>
+                <tr><td colspan="7" class="text-secondary text-center py-4">No users yet.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
+
+{% for account in users %}
+    {% if account != user %}
+        {% url 'user_delete' account.pk as delete_url %}
+        {% with pk_text=account.pk|stringformat:"s" %}
+            {% include "partials/_confirm_modal.html" with modal_id="delete-user-"|add:pk_text title="Delete "|add:account.username|add:"?" message="This can't be undone. To stop someone signing in but keep their history, deactivate them from Edit instead." action_url=delete_url button="Delete user" danger=True %}
+        {% endwith %}
+    {% endif %}
+{% endfor %}
 {% endblock %}

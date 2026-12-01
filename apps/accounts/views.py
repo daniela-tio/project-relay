@@ -34,6 +34,12 @@ class UserListView(RuleRequiredMixin, ListView):
     template_name = "accounts/user_list.html"
     context_object_name = "users"
     
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["active_count"] = User.objects.filter(is_active = True).count()
+        context["inactive_count"] = User.objects.filter(is_active = False).count()
+        return context
+    
 class UserCreateView(RuleRequiredMixin, SuccessMessageMixin, CreateView):
     """Creates a user. Administrators Only"""
     

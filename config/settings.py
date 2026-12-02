@@ -48,8 +48,6 @@ INSTALLED_APPS = [
     'apps.accounts',
     'apps.portfolio',
     'apps.projects',
-    'apps.dashboards',
-    'apps.reports',
     'apps.core',
 ]
 

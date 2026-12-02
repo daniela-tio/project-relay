@@ -454,7 +454,7 @@ class MilestoneTests(TestCase):
 
     def test_duplicate_name_is_refused_whatever_the_case(self):
         response = self.add(name="INSTALL")
-        self.assertIn(f"already exists", response.context["form"].errors["name"][0])
+        self.assertIn("already exists", response.context["form"].errors["name"][0])
 
     def test_ticking_completes_and_unticking_reopens(self):
         url = reverse("milestone_toggle", args=[self.milestone.pk])

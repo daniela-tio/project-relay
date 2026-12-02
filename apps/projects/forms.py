@@ -13,7 +13,7 @@ class ProjectCustomerForm(TablerFormMixin, forms.Form):
     dfe_number = forms.CharField(
         label = "DFE number",
         validators = [RegexValidator(DFE_ENTRY_PATTERN, "Enter the DFE number.")],
-        error_messages = {"required": "Enter a DFE number"},
+        error_messages = {"required": "Enter a DFE number."},
         widget = forms.TextInput(
             attrs = {"placeholder": "123/4567", "inputmode": "numeric", "pattern": DFE_ENTRY_PATTERN}
         ),
@@ -72,7 +72,6 @@ class ProjectDetailsForm(TablerFormMixin, forms.ModelForm):
         if self.instance.pk:
             eligible |= Q(pk=self.instance.pm_id)
         self.fields["pm"].queryset = User.objects.filter(eligible)
-        self.fields["pm"].label_from_instance = lambda person: person.get_full_name() or person.username
         if user is not None and not self.instance.pk:
             self.fields["pm"].initial = user
 
@@ -81,21 +80,10 @@ class ProjectDetailsForm(TablerFormMixin, forms.ModelForm):
             
         current = []
         if self.instance.pk:
-            members = list(self.instance.members.all())
-            current = [member.user_id for member in members]
-            self.fields["tech_lead"].initial = next(
-                (m.user_id for m in members if m.role == ProjectMember.Role.TECH_LEAD), None
-            )
-            self.fields["team"].initial = [
-                m.user_id for m in members if m.role == ProjectMember.Role.TECH 
-            ]
-        active = Q(is_active = True) | Q(pk__in = current)
-        self.fields["tech_lead"].queryset = User.objects.filter(active).order_by("first_name", "username")
-        self.fields["team"].queryset = User.objects.filter(
-            (Q(is_active=True) & Q(role=User.Role.TECHNICIAN)) | Q(pk__in = current)
-        ).order_by("first_name", "username")
-        for name in ("tech_lead", "team"):
-            self.fields[name].label_from_instance = lambda person: person.get_full_name() or person.username
+            current = list(self.instance.members.values_list("user_id", flat = True))
+            self.fields["tech_lead"].initial = self.instance.tech_lead
+            self.fields["team"].initial = self.instance.techs
+
 
     def clean(self):
         cleaned = super().clean()
@@ -144,7 +132,9 @@ class ProjectForm(ProjectDetailsForm):
         
         if customer.is_trust:
             self.fields["scope"].choices = [
-                choice for choice in Project.Scope.choices if choice[0] != Project.Scope.SCHOOL
+                (Project.Scope.SELECTED, Project.Scope.SELECTED.label),
+                (Project.Scope.TRUST_WIDE, Project.Scope.TRUST_WIDE.label),
+                (Project.Scope.CENTRAL, Project.Scope.CENTRAL.label)
             ]
             self.fields["scope"].initial = Project.Scope.SELECTED
             self.fields["selected_schools"].choices = customer.school_choices()

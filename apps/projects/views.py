@@ -7,20 +7,45 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Q
 from django.contrib.messages.views import SuccessMessageMixin
-from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from urllib.parse import urlencode
 from apps.accounts.permissions import RuleRequiredMixin
 from apps.portfolio.services import SchoolLookupError, find_school_for_project
+from apps.portfolio.models import Trust
 from apps.projects.forms import ProjectCustomerForm, ProjectForm, ProjectEditForm, MilestoneForm, TaskForm, ChecklistFormSet
-from apps.projects.models import Project, ProjectSchool, Trust, Milestone, Task, ChecklistItem
+from apps.projects.models import Project, ProjectSchool, Milestone, Task, ChecklistItem
 from apps.projects.services import ProjectCustomer
 
 def refuse_if_read_only(request, project):
     if project.is_read_only:
-        messages.error(request, "This project is closed. Reopen to make changes")
+        messages.error(request, "This project is closed. Reopen to make changes.")
         return redirect("project_detail", pk = project.pk)
     return None
+
+def tasks_tab_url(project):
+    return f"{reverse('project_detail', args=[project.pk])}?tab=tasks"
+
+def is_shown(task, status):
+    """Whether a task passes the Open, Done, All filter on the Tasks tab."""
+    if status == "open":
+        return not task.is_done
+    if status == "done":
+        return task.is_done
+    return True
+
+def task_group(milestone, tasks, status):
+    """One group on the Tasks tab. The counts include filtered-out tasks."""
+    milestone_id = milestone.pk if milestone else None
+    group = {"milestone": milestone, "tasks": [], "task_count": 0, "done_count": 0}
+    for task in tasks:
+        if task.milestone_id != milestone_id:
+            continue
+        group["task_count"] += 1
+        if task.is_done:
+            group["done_count"] += 1
+        if is_shown(task, status):
+            group["tasks"].append(task)
+    return group
 
 class ProjectCustomerView(RuleRequiredMixin, FormView):
     permission_rule = "can_edit_project_data"
@@ -55,7 +80,7 @@ class ProjectCreateView(RuleRequiredMixin, CreateView):
         return None
     
     def get(self, request, *args, **kwargs):
-        return self.load_customer() or super().get(request, *args, *kwargs)
+        return self.load_customer() or super().get(request, *args, **kwargs)
     
     def post(self, request, *args, **kwargs):
         return self.load_customer() or super().post(request, *args, **kwargs)
@@ -104,50 +129,38 @@ class ProjectDetailView(LoginRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         project = self.object
-        milestones = list(project.milestones.annotate(
-            task_count = Count("tasks"),
-            done_count = Count("tasks", filter = Q(tasks__status = Task.Status.DONE))
-        ))
-        all_tasks = list(
-            project.tasks.select_related("school", "milestone").prefetch_related("assignees")
-        )
-        
-        done = sum(1 for task in all_tasks if task.is_done)
-        context["progress"] = {
-            "done": done,
-            "total": len(all_tasks),
-            "percent": round(done * 100 / len(all_tasks)) if all_tasks else 0
-        }
-        
         status = self.request.GET.get("status", "open")
-        if status == "open":
-            shown = [task for task in all_tasks if not task.is_done]
-        elif status == "done":
-            shown = [task for task in all_tasks if task.is_done]
+
+        milestones = list(project.milestones.annotate(
+            task_count=Count("tasks"),
+            done_count=Count("tasks", filter=Q(tasks__status=Task.Status.DONE)),
+        ))
+        tasks = list(project.tasks.select_related("school", "milestone").prefetch_related("assignees"))
+
+        groups = []
+        for milestone in milestones:
+            groups.append(task_group(milestone, tasks, status))
+        groups.append(task_group(None, tasks, status))
+
+        done = 0
+        for task in tasks:
+            if task.is_done:
+                done += 1
+        if tasks:
+            percent = round(done * 100 / len(tasks))
         else:
-            shown = all_tasks
-        groups = [
-            {"milestone": milestone, "tasks": [t for t in shown if t.milestone_id == milestone.pk], "task_count": milestone.task_count, "done_count": milestone.done_count} for milestone in milestones
-        ]
-        unassigned = [t for t in all_tasks if t.milestone_id is None]
-        groups.append({
-            "milestone": None,
-            "tasks": [t for t in shown if t.milestone_id is None],
-            "task_count": len(unassigned),
-            "done_count": sum(1 for t in unassigned if t.is_done)            
-        })
-        
-        context.update({
-            "tab": self.request.GET.get("tab", "overview"),
-            "status": status,
-            "milestones": milestones,
-            "groups": groups
-        })
-        context["schools"] = self.object.schools.all()
-        context["status_url"] = reverse("project_status", args = [self.object.pk])
-        context["milestone_form"] = MilestoneForm(project = self.object, auto_id = "milestone_%s")
-        context["task_form"] = TaskForm(project = self.object, auto_id = "task_%s")
-        context["task_checklist"] = ChecklistFormSet(instance = Task())
+            percent = 0
+
+        context["tab"] = self.request.GET.get("tab", "overview")
+        context["status"] = status
+        context["progress"] = {"done": done, "total": len(tasks), "percent": percent}
+        context["milestones"] = milestones
+        context["groups"] = groups
+        context["schools"] = project.schools.all()
+        context["status_url"] = reverse("project_status", args=[project.pk])
+        context["milestone_form"] = MilestoneForm(project=project, auto_id="milestone_%s")
+        context["task_form"] = TaskForm(project=project, auto_id="task_%s")
+        context["task_checklist"] = ChecklistFormSet(instance=Task())
         return context
         
     
@@ -174,14 +187,7 @@ class ProjectUpdateView(RuleRequiredMixin, SuccessMessageMixin, UpdateView):
     form_class = ProjectEditForm
     template_name = "projects/project_edit.html"
     success_message = "Project Updated"
-    
-    def refuse_if_read_only(self):
-        project = self.get_object()
-        if project.is_read_only:
-            messages.error(self.request, "Reopen this project before editing it.")
-            return redirect("project_detail", pk = project.pk)
-        return None
-    
+       
     def get(self, request, *args, **kwargs):
         return self.refuse_if_read_only() or super().get(request, *args, **kwargs)
     
@@ -266,12 +272,10 @@ class MilestoneToggleView(RuleRequiredMixin, View):
         if refused:
             return refused
         if milestone.completed_at:
-            milestone.completed_at = None
-            milestone.completed_by = None
+            milestone.reopen()
             messages.success(request, f"Milestone “{milestone.name}” reopened.")
         else:
-            milestone.completed_at = timezone.now()
-            milestone.completed_by = request.user
+            milestone.complete(request.user)
             messages.success(request, f"Milestone “{milestone.name}” completed.")
         milestone.save()
         return redirect("project_detail", pk=milestone.project.pk)
@@ -318,7 +322,7 @@ class TaskFormMixin(RuleRequiredMixin):
         checklist.instance = task
         checklist.save()
         messages.success(self.request, self.success_text)
-        return redirect(f"{reverse('project_detail', args=[task.project.pk])}?tab=tasks")
+        return redirect(tasks_tab_url(task.project))
 
 
 class TaskCreateView(TaskFormMixin, CreateView):
@@ -331,7 +335,6 @@ class TaskCreateView(TaskFormMixin, CreateView):
         return None
 
     def get_initial(self):
-        # "Add task to {milestone}" (C8) pre-selects that milestone
         initial = super().get_initial()
         if self.request.GET.get("milestone"):
             initial["milestone"] = self.request.GET["milestone"]
@@ -362,7 +365,7 @@ class TaskDeleteView(RuleRequiredMixin, View):
             return refused
         task.delete()
         messages.success(request, f"Task “{task.title}” deleted.")
-        return redirect(f"{reverse('project_detail', args=[project.pk])}?tab=tasks")
+        return redirect(tasks_tab_url(project))
     
 class TaskToggleView(LoginRequiredMixin, View):
     
@@ -384,7 +387,7 @@ class TaskToggleView(LoginRequiredMixin, View):
         next_url = request.POST.get("next", "")
         if url_has_allowed_host_and_scheme(next_url, allowed_hosts = {request.get_host()}):
             return redirect(next_url)
-        return redirect(f"{reverse('project_detail', args = [task.project.pk])}?tab=tasks")
+        return redirect(tasks_tab_url(task.project))
     
 class ChecklistItemToggleView(LoginRequiredMixin, View):
     

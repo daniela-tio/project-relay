@@ -180,6 +180,16 @@ class Milestone(models.Model):
     def __str__(self):
         return self.name
     
+    def complete(self, user):
+        self.completed_at = timezone.now()
+        self.completed_by = user
+        self.save(update_fields=["completed_at", "completed_by"])
+
+    def reopen(self):
+        self.completed_at = None
+        self.completed_by = None
+        self.save(update_fields=["completed_at", "completed_by"])
+    
     @property
     def status(self):
         if self.completed_at:

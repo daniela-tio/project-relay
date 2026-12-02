@@ -310,7 +310,7 @@ class ProjectPageTests(TestCase):
         self.project.status = Project.Status.CANCELLED
         self.project.save()
         response = self.client.post(self.edit_url(), self.edit_data(name="Changed"), follow=True)
-        self.assertContains(response, "Reopen this project before editing it.")
+        self.assertContains(response, "This project is closed.")
         self.project.refresh_from_db()
         self.assertEqual(self.project.name, "Wi-Fi Refresh")
 

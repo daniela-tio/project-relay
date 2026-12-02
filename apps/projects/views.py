@@ -17,12 +17,14 @@ from apps.projects.models import Project, ProjectSchool, Milestone, Task, Checkl
 from apps.projects.services import ProjectCustomer
 
 def refuse_if_read_only(request, project):
+    """Checks if project is read-only. sends user back to the project with a message."""
     if project.is_read_only:
         messages.error(request, "This project is closed. Reopen to make changes.")
         return redirect("project_detail", pk = project.pk)
     return None
 
 def tasks_tab_url(project):
+    """Builds the tasks tab URL for multiple functions"""
     return f"{reverse('project_detail', args=[project.pk])}?tab=tasks"
 
 def is_shown(task, status):
@@ -34,7 +36,7 @@ def is_shown(task, status):
     return True
 
 def task_group(milestone, tasks, status):
-    """One group on the Tasks tab. The counts include filtered-out tasks."""
+    """Builds one milestone group for the tasks tab."""
     milestone_id = milestone.pk if milestone else None
     group = {"milestone": milestone, "tasks": [], "task_count": 0, "done_count": 0}
     for task in tasks:
@@ -48,6 +50,7 @@ def task_group(milestone, tasks, status):
     return group
 
 class ProjectCustomerView(RuleRequiredMixin, FormView):
+    """Step 1 of creating a project. Checks for a matching DFE Number."""
     permission_rule = "can_edit_project_data"
     form_class = ProjectCustomerForm
     template_name = "projects/project_customer.html"
@@ -57,6 +60,7 @@ class ProjectCustomerView(RuleRequiredMixin, FormView):
         return redirect(f"{reverse('project_create')}?{query}")
     
 class ProjectCreateView(RuleRequiredMixin, CreateView):
+    """Step 2 of creating a project. Requests details, scope and team."""
     permission_rule = "can_edit_project_data"
     model = Project
     form_class = ProjectForm
@@ -120,6 +124,7 @@ class ProjectCreateView(RuleRequiredMixin, CreateView):
         return redirect("project_detail", pk = project.pk)
     
 class ProjectDetailView(LoginRequiredMixin, DetailView):
+    """The project page with overview and tasks tab."""
     model = Project
     template_name = "projects/project_detail.html"
     
@@ -165,7 +170,7 @@ class ProjectDetailView(LoginRequiredMixin, DetailView):
         
     
 class ProjectStatusView(RuleRequiredMixin, View):
-    
+    """Moves a project to a new status."""
     permission_rule = "can_edit_project_data"
     http_method_names = ["post"]
     
@@ -180,7 +185,7 @@ class ProjectStatusView(RuleRequiredMixin, View):
         return redirect("project_detail", pk = project.pk) 
     
 class ProjectUpdateView(RuleRequiredMixin, SuccessMessageMixin, UpdateView):
-    """Edit project view"""
+    """Edit projects name, dates or team."""
     
     permission_rule = "can_edit_project_data"
     model = Project
@@ -189,10 +194,10 @@ class ProjectUpdateView(RuleRequiredMixin, SuccessMessageMixin, UpdateView):
     success_message = "Project Updated"
        
     def get(self, request, *args, **kwargs):
-        return self.refuse_if_read_only() or super().get(request, *args, **kwargs)
-    
+        return refuse_if_read_only(request, self.get_object()) or super().get(request, *args, **kwargs)
+
     def post(self, request, *args, **kwargs):
-        return self.refuse_if_read_only() or super().post(request, *args, **kwargs)
+        return refuse_if_read_only(request, self.get_object()) or super().post(request, *args, **kwargs)
     
     def get_success_url(self):
         return reverse("project_detail", args=[self.object.pk])
@@ -204,7 +209,7 @@ class ProjectUpdateView(RuleRequiredMixin, SuccessMessageMixin, UpdateView):
         return response
     
 class MilestoneFormMixin(RuleRequiredMixin):
-    
+    """Allows adding and editing a milestone."""
     permission_rule = "can_edit_project_data"
     model = Milestone
     form_class = MilestoneForm
@@ -230,6 +235,7 @@ class MilestoneFormMixin(RuleRequiredMixin):
         return reverse("project_detail", args=[self.get_project().pk])
 
 class MilestoneCreateView(MilestoneFormMixin, CreateView):
+    """Adds a milestone to a project."""
     def get_project(self):
         return get_object_or_404(Project, pk=self.kwargs["project_pk"])
 
@@ -239,6 +245,7 @@ class MilestoneCreateView(MilestoneFormMixin, CreateView):
         return super().form_valid(form)
 
 class MilestoneUpdateView(MilestoneFormMixin, UpdateView):
+    """Edits a milestone."""
     def get_project(self):
         return self.get_object().project
 
@@ -247,7 +254,7 @@ class MilestoneUpdateView(MilestoneFormMixin, UpdateView):
         return super().form_valid(form)
 
 class MilestoneDeleteView(RuleRequiredMixin, View):
-
+    """Deletes a milestone."""
     permission_rule = "can_edit_project_data"
     http_method_names = ["post"]
 
@@ -262,7 +269,7 @@ class MilestoneDeleteView(RuleRequiredMixin, View):
         return redirect("project_detail", pk=project.pk)
 
 class MilestoneToggleView(RuleRequiredMixin, View):
-
+    """Changes the status of a milestone."""
     permission_rule = "can_edit_project_data"
     http_method_names = ["post"]
 
@@ -281,7 +288,7 @@ class MilestoneToggleView(RuleRequiredMixin, View):
         return redirect("project_detail", pk=milestone.project.pk)
     
 class TaskFormMixin(RuleRequiredMixin):
-    """Shared by creating and editing a task: the form plus its checklist, saved together."""
+    """Allows creating and editing a task plus its checklist, saved together."""
 
     permission_rule = "can_edit_project_data"
     model = Task
@@ -326,6 +333,7 @@ class TaskFormMixin(RuleRequiredMixin):
 
 
 class TaskCreateView(TaskFormMixin, CreateView):
+    """Adds a task to a project."""
     success_text = "Task created."
 
     def get_project(self):
@@ -342,6 +350,7 @@ class TaskCreateView(TaskFormMixin, CreateView):
 
 
 class TaskUpdateView(TaskFormMixin, UpdateView):
+    """Edits a task."""
     success_text = "Task updated."
 
     def get_project(self):
@@ -352,7 +361,7 @@ class TaskUpdateView(TaskFormMixin, UpdateView):
 
 
 class TaskDeleteView(RuleRequiredMixin, View):
-    """Delete a task. POST only, from its confirmation modal."""
+    """Deletes a task."""
 
     permission_rule = "can_edit_project_data"
     http_method_names = ["post"]
@@ -368,7 +377,7 @@ class TaskDeleteView(RuleRequiredMixin, View):
         return redirect(tasks_tab_url(project))
     
 class TaskToggleView(LoginRequiredMixin, View):
-    
+    """Marks a task as completed or not."""
     http_method_names = ["post"]
     
     def post(self, request, pk):
@@ -390,7 +399,7 @@ class TaskToggleView(LoginRequiredMixin, View):
         return redirect(tasks_tab_url(task.project))
     
 class ChecklistItemToggleView(LoginRequiredMixin, View):
-    
+    """Marks a checklist item as completed or not."""
     http_method_names = ["post"]
     
     def post(self, request, pk):
@@ -405,7 +414,7 @@ class ChecklistItemToggleView(LoginRequiredMixin, View):
         return redirect("task_panel", pk = item.task.pk)
     
 class TaskPanelView(LoginRequiredMixin, DetailView):
-    
+    """Single task details shown in side panel."""
     template_name = "partials/_task_panel.html"
     context_object_name = "task"
     

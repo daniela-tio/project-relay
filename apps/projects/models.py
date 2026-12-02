@@ -5,6 +5,9 @@ from django.utils import timezone
 from django.urls import reverse
 from apps.portfolio.models import School, Trust
 
+def by_name(user):
+    return str(user).lower()
+
 class Project(models.Model):
     """A piece of work for a trust or school."""
     
@@ -87,7 +90,7 @@ class Project(models.Model):
         if status == self.Status.COMPLETED:
             return "Sign off this project? Project becomes read-only."
         if self.status == self.Status.COMPLETED:
-            return "Reopen this project? Its sign-off is kept and it becomes editable again."
+            return "Reopen this project?"
         if self.status == self.Status.CANCELLED:
             return "Reopen this project? It goes back to Planning and becomes editable again."
         
@@ -121,12 +124,18 @@ class Project(models.Model):
     
     @property
     def tech_lead(self):
-        return next((m.user for m in self.members.all() if m.role == "tech_lead"), None)
-    
+        for member in self.members.all():
+            if member.role == ProjectMember.Role.TECH_LEAD:
+                return member.user
+        return None
+
     @property
     def techs(self):
-        users = [m.user for m in self.members.all() if m.role == "tech"]
-        return sorted(users, key=lambda user: (user.get_full_name() or user.username).lower())
+        users = []
+        for member in self.members.all():
+            if member.role == ProjectMember.Role.TECH:
+                users.append(member.user)
+        return sorted(users, key = by_name)
     
 class ProjectSchool(models.Model):
     """Links a project to a school."""
@@ -166,7 +175,7 @@ class Milestone(models.Model):
     project = models.ForeignKey(Project, on_delete = models.CASCADE, related_name = "milestones")
     name = models.CharField(max_length = 120)
     due_date = models.DateField()
-    completed_at = models.DateField(null = True, blank = True)
+    completed_at = models.DateTimeField(null = True, blank = True)
     completed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete = models.SET_NULL, null = True, blank = True, related_name = "+"
     )
@@ -229,7 +238,7 @@ class Task(models.Model):
         DONE = "done", "Done"
         
     class Where(models.TextChoices):
-        ON_SITE = "on_site", "On Site"
+        ON_SITE = "on_site", "On site"
         REMOTE = "remote", "Remote"
         
     project = models.ForeignKey(Project, on_delete = models.CASCADE, related_name = "tasks")
@@ -247,7 +256,7 @@ class Task(models.Model):
     location = models.CharField(max_length = 200, blank = True)
     site_contact = models.CharField(max_length = 200, blank = True)
     assignees = models.ManyToManyField(settings.AUTH_USER_MODEL, blank = True, related_name = "tasks")
-    halo_url = models.DateTimeField(null = True, blank = True)
+    halo_url = models.URLField(blank = True)
     completed_at = models.DateTimeField(null = True, blank = True)
     created_at = models.DateTimeField(auto_now_add = True)
     updated_at = models.DateTimeField(auto_now = True)

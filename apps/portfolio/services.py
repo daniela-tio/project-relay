@@ -31,6 +31,9 @@ def add_school_from_gias(establishment):
         )
     return school
 
+def by_row_name(row):
+    return row.name.lower()
+
 class SchoolLookupError(Exception):
     """Raised when an entered DFE number cant be used for a new project"""
     
@@ -72,7 +75,7 @@ class PortfolioRow:
     
     @property
     def schools(self):
-        return sorted(self.children.values(), key=lambda row: row.name.lower())
+        return sorted(self.children.values(), key = by_row_name)
     
     @property
     def needs_attention(self):
@@ -131,7 +134,7 @@ def build_portfolio(query=""):
                     row.children = matching
                     kept.append(row)
         rows = kept
-    return sorted(rows, key = lambda row: row.name.lower())
+    return sorted(rows, key = by_row_name)
 
 def get_context_data(self, **kwargs):
     context = super().get_context_data(**kwargs)

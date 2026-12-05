@@ -1,6 +1,10 @@
 from apps.portfolio.models import GiasEstablishment, School, Trust
 from apps.portfolio.services import add_school_from_gias, trust_from_gias
 
+def by_school_name(choice):
+    dfe_number, name = choice
+    return name.lower()
+
 class ProjectCustomer:
     
     def __init__(self, found=None, trust = None):
@@ -52,7 +56,7 @@ class ProjectCustomer:
                 self.trust.schools.exclude(status = School.Status.CLOSED).values_list("dfe_number", "name")
             ):
                 schools[dfe_number] = name
-        return sorted(schools.items(), key = lambda pair: pair[1])
+        return sorted(schools.items(), key = by_school_name)
     
     def save_trust(self):
         if self.trust:

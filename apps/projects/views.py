@@ -284,7 +284,6 @@ class MilestoneToggleView(RuleRequiredMixin, View):
         else:
             milestone.complete(request.user)
             messages.success(request, f"Milestone “{milestone.name}” completed.")
-        milestone.save()
         return redirect("project_detail", pk=milestone.project.pk)
     
 class TaskFormMixin(RuleRequiredMixin):

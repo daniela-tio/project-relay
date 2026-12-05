@@ -256,7 +256,6 @@ class Task(models.Model):
     location = models.CharField(max_length = 200, blank = True)
     site_contact = models.CharField(max_length = 200, blank = True)
     assignees = models.ManyToManyField(settings.AUTH_USER_MODEL, blank = True, related_name = "tasks")
-    halo_url = models.URLField(blank = True)
     completed_at = models.DateTimeField(null = True, blank = True)
     created_at = models.DateTimeField(auto_now_add = True)
     updated_at = models.DateTimeField(auto_now = True)

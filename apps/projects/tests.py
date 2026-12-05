@@ -222,7 +222,7 @@ class ProjectStatusRuleTests(TestCase):
         self.assertIn("Cancel this project?", self.project.confirmation_for(Project.Status.CANCELLED))
         self.assertIsNone(self.project.confirmation_for(Project.Status.ACTIVE))
         self.project.status = Project.Status.COMPLETED
-        self.assertIn("sign-off is kept", self.project.confirmation_for(Project.Status.ACTIVE))
+        self.assertIn("Reopen this project?", self.project.confirmation_for(Project.Status.ACTIVE))
         self.project.status = Project.Status.CANCELLED
         self.assertIn("goes back to Planning", self.project.confirmation_for(Project.Status.PLANNING))
         
@@ -379,8 +379,8 @@ class ProjectTeamTests(TestCase):
         ProjectMember.objects.create(project = self.project, user = self.lead, role = ProjectMember.Role.TECH_LEAD)
         ProjectMember.objects.create(project = self.project, user = self.tech, role = ProjectMember.Role.TECH)
         form = self.client.get(self.edit_url()).context["form"]
-        self.assertEqual(form.fields["tech_lead"].initial, self.lead.pk)
-        self.assertEqual(form.fields["team"].initial, [self.tech.pk])
+        self.assertEqual(form.fields["tech_lead"].initial, self.lead)
+        self.assertEqual(form.fields["team"].initial, [self.tech])
 
     def test_deactivated_member_does_not_block_editing(self):
         ProjectMember.objects.create(project = self.project, user = self.tech, role = ProjectMember.Role.TECH)

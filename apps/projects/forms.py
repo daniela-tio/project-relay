@@ -83,6 +83,12 @@ class ProjectDetailsForm(TablerFormMixin, forms.ModelForm):
             current = list(self.instance.members.values_list("user_id", flat = True))
             self.fields["tech_lead"].initial = self.instance.tech_lead
             self.fields["team"].initial = self.instance.techs
+        
+        active = Q(is_active = True) | Q(pk__in = current)
+        self.fields["tech_lead"].queryset = User.objects.filter(active).order_by("first_name", "username")
+        self.fields["team"].queryset = User.objects.filter(
+            (Q(is_active=True) & Q(role=User.Role.TECHNICIAN)) | Q(pk__in = current)
+        ).order_by("first_name", "username")
 
 
     def clean(self):
@@ -195,9 +201,9 @@ class TaskForm(TablerFormMixin, forms.ModelForm):
         fields = [
             "school", "milestone", "title", "description", "priority",
             "start_date", "due_date", "start_time", "end_time",
-            "where", "location", "site_contact", "assignees", "halo_url",
+            "where", "location", "site_contact", "assignees"
         ]
-        labels = {"halo_url": "Halo link", "start_time": "Start time", "end_time": "End time"}
+        labels = {"start_time": "Start time", "end_time": "End time"}
         widgets = {
             "description": forms.Textarea(attrs = {"rows": 3}),
             "start_date": forms.DateInput(format = "%Y-%m-%d", attrs = {"type": "date"}),
@@ -210,8 +216,7 @@ class TaskForm(TablerFormMixin, forms.ModelForm):
         error_messages = {
             "title": {"required": "Enter a task title."},
             "start_date": {"required": "Enter a start date."},
-            "due_date": {"required": "Enter a due date."},
-            "halo_url": {"invalid": "Enter a full web address starting with https://"},
+            "due_date": {"required": "Enter a due date."}
         }
 
     def __init__(self, *args, project, **kwargs):

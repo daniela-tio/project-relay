@@ -111,7 +111,7 @@ class UserDeleteView(RuleRequiredMixin, DeleteView):
         except ProtectedError:
             messages.error(
                 self.request,
-                f"{self.object.get_full_name() or self.object.username} is assigned to one or more projects. "
+                f"{self.object} is assigned to one or more projects. "
                 "Reassign their projects, or deactivate their account instead."
             )
             return redirect("user_list")

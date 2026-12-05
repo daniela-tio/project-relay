@@ -1,9 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect
-from django.views.generic import FormView, TemplateView, DetailView
+from django.views.generic import FormView, TemplateView, DetailView, CreateView
 from django.urls import reverse
-from django.views.generic import CreateView
 from urllib.parse import urlencode
 from django.db.models import Count, Q 
 from apps.accounts.permissions import RuleRequiredMixin
@@ -168,9 +167,6 @@ class TrustDetailView(LoginRequiredMixin, DetailView):
             if school.status == School.Status.CLOSED:
                 closed_schools += 1
 
-        
-
-        
         context["tab"] = self.request.GET.get("tab", "overview")
         context["schools"] = schools
         context["closed_schools"] = closed_schools

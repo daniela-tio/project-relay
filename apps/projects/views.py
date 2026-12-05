@@ -191,7 +191,7 @@ class ProjectUpdateView(RuleRequiredMixin, SuccessMessageMixin, UpdateView):
     model = Project
     form_class = ProjectEditForm
     template_name = "projects/project_edit.html"
-    success_message = "Project Updated"
+    success_message = "Project Updated."
        
     def get(self, request, *args, **kwargs):
         return refuse_if_read_only(request, self.get_object()) or super().get(request, *args, **kwargs)

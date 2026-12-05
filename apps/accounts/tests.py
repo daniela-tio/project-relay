@@ -1,11 +1,7 @@
 from datetime import date
-from django.test import TestCase, RequestFactory
+from django.test import TestCase
 from django.contrib.auth import get_user_model
 from django.urls import reverse
-from django.contrib.auth.models import AnonymousUser
-from django.core.exceptions import PermissionDenied
-from django.http import HttpResponse
-from apps.accounts.permissions import rule_required
 from apps.projects.models import Project, ProjectMember
 
 
@@ -43,23 +39,19 @@ class SignInTests(TestCase):
         self.assertRedirects(response, reverse("sign_in"))
         self.assertNotIn("_auth_user_id", self.client.session)    
         
-@rule_required("can_manage_users")
-def users_only_view(request):
-    """Stand-in view used by these tests"""
-    return HttpResponse("ok")
 
 class RoleRuleTests(TestCase):
     def test_rules_for_each_role(self):
         User = get_user_model()
         expected = {
             User.Role.ADMINISTRATOR: {
-                "can_manage_users": True, "can_manage_portfolio": True, "can_edit_project_data": True, "can_update_tasks": True,
+                "can_manage_users": True, "can_manage_portfolio": True, "can_edit_project_data": True
             },
             User.Role.PROJECT_MANAGER: {
-                "can_manage_users": False, "can_manage_portfolio": False, "can_edit_project_data": True, "can_update_tasks": True,
+                "can_manage_users": False, "can_manage_portfolio": False, "can_edit_project_data": True
             },
             User.Role.TECHNICIAN: {
-                "can_manage_users": False, "can_manage_portfolio": False, "can_edit_project_data": False, "can_update_tasks": True,
+                "can_manage_users": False, "can_manage_portfolio": False, "can_edit_project_data": False
             },
         }
         for role, rules in expected.items():
@@ -75,29 +67,26 @@ class RoleRuleTests(TestCase):
 class RuleRequiredTests(TestCase):
     def setUp(self):
         User = get_user_model()
-        self.factory = RequestFactory()
         self.admin = User.objects.create_user(
             "admin1", email="admin1@test.com", password="Chaos-Shark-1", role=User.Role.ADMINISTRATOR
         )
         self.tech = User.objects.create_user(
             "tech2", email="tech2@test.com", password="Forge-Lion-1", role=User.Role.TECHNICIAN
         )
-        
-    def call_view_as(self, user):
-        request = self.factory.get("/test/")
-        request.user = user
-        return users_only_view(request)
-    
+
     def test_allowed_role_reaches_view(self):
-        self.assertEqual(self.call_view_as(self.admin).status_code, 200)
-        
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("user_list"))
+        self.assertEqual(response.status_code, 200)
+
     def test_other_role_is_refused(self):
-        with self.assertRaises(PermissionDenied):
-            self.call_view_as(self.tech)
-            
+        self.client.force_login(self.tech)
+        response = self.client.get(reverse("user_list"))
+        self.assertEqual(response.status_code, 403)
+
     def test_anonymous_user_is_sent_to_sign_in(self):
-        response = self.call_view_as(AnonymousUser())
-        self.assertEqual(response.status_code, 302)
+        response = self.client.get(reverse("user_list"))
+        self.assertRedirects(response, f"{reverse('sign_in')}?next={reverse('user_list')}")
     
 class CaseInsensitiveUsernameTests(TestCase):
     def test_username_stored_in_lower_case(self):

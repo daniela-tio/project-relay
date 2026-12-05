@@ -63,10 +63,6 @@ class User(AbstractUser):
         return self.is_administrator or self.is_project_manager
     
     @property
-    def can_delete_project_data(self):
-        return self.is_administrator or self.is_project_manager
-    
-    @property
     def can_update_tasks(self):
         return True # Every role is able to update tasks
     

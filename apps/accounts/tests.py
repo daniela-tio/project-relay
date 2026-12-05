@@ -53,13 +53,13 @@ class RoleRuleTests(TestCase):
         User = get_user_model()
         expected = {
             User.Role.ADMINISTRATOR: {
-                "can_manage_users": True, "can_manage_portfolio": True, "can_edit_project_data": True, "can_delete_project_data": True, "can_update_tasks": True,
+                "can_manage_users": True, "can_manage_portfolio": True, "can_edit_project_data": True, "can_update_tasks": True,
             },
             User.Role.PROJECT_MANAGER: {
-                "can_manage_users": False, "can_manage_portfolio": False, "can_edit_project_data": True, "can_delete_project_data": True, "can_update_tasks": True,
+                "can_manage_users": False, "can_manage_portfolio": False, "can_edit_project_data": True, "can_update_tasks": True,
             },
             User.Role.TECHNICIAN: {
-                "can_manage_users": False, "can_manage_portfolio": False, "can_edit_project_data": False, "can_delete_project_data": False, "can_update_tasks": True,
+                "can_manage_users": False, "can_manage_portfolio": False, "can_edit_project_data": False, "can_update_tasks": True,
             },
         }
         for role, rules in expected.items():

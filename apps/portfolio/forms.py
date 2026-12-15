@@ -9,6 +9,7 @@ DFE_ENTRY_PATTERN = r"^\d{3}/\d{4}$"
 UK_POSTCODE_PATTERN = r"^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$"
 
 class GiasUploadForm(TablerFormMixin, forms.Form):
+    """Form used to upload the GIAS csv file"""
     csv_file = forms.FileField(
         label = "GIAS CSV file",
         error_messages = {"required": "Choose the GIAS CSV file to upload."},

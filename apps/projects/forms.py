@@ -11,11 +11,11 @@ class ProjectCustomerForm(TablerFormMixin, forms.Form):
     """Choose a single school by DFE number"""
     
     dfe_number = forms.CharField(
-        label = "DFE number",
-        validators = [RegexValidator(DFE_ENTRY_PATTERN, "Enter the DFE number.")],
-        error_messages = {"required": "Enter a DFE number."},
-        widget = forms.TextInput(
-            attrs = {"placeholder": "123/4567", "inputmode": "numeric", "pattern": DFE_ENTRY_PATTERN}
+        label="DFE number",
+        validators=[RegexValidator(DFE_ENTRY_PATTERN, "Enter the DFE number.")],
+        error_messages={"required": "Enter a DFE number."},
+        widget=forms.TextInput(
+            attrs={"placeholder": "123/4567", "inputmode": "numeric", "pattern": DFE_ENTRY_PATTERN}
         ),
     )
         
@@ -31,10 +31,10 @@ class ProjectDetailsForm(TablerFormMixin, forms.ModelForm):
     """Fields used to create and edit a project."""
     
     tech_lead = forms.ModelChoiceField(
-        queryset = None, required = False, label = "Tech Lead", empty_label = "No Tech Lead"
+        queryset=None, required=False, label="Tech Lead", empty_label="No Tech Lead"
     )
     team = forms.ModelMultipleChoiceField(
-        queryset = None, required = False, label = "Team", widget = forms.CheckboxSelectMultiple
+        queryset=None, required=False, label="Team", widget=forms.CheckboxSelectMultiple
     )
 
     class Meta:
@@ -52,8 +52,8 @@ class ProjectDetailsForm(TablerFormMixin, forms.ModelForm):
             "halo_project_url": "Project URL",
         }
         widgets = {
-            "start_date": forms.DateInput(format = "%Y-%m-%d", attrs = {"type": "date"}),
-            "target_end_date": forms.DateInput(format = "%Y-%m-%d", attrs = {"type": "date"}),
+            "start_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "target_end_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
         }
         error_messages = {
             "name": {"required": "Enter a project name."},
@@ -80,14 +80,14 @@ class ProjectDetailsForm(TablerFormMixin, forms.ModelForm):
             
         current = []
         if self.instance.pk:
-            current = list(self.instance.members.values_list("user_id", flat = True))
+            current = list(self.instance.members.values_list("user_id", flat=True))
             self.fields["tech_lead"].initial = self.instance.tech_lead
             self.fields["team"].initial = self.instance.techs
         
-        active = Q(is_active = True) | Q(pk__in = current)
+        active = Q(is_active=True) | Q(pk__in=current)
         self.fields["tech_lead"].queryset = User.objects.filter(active).order_by("first_name", "username")
         self.fields["team"].queryset = User.objects.filter(
-            (Q(is_active=True) & Q(role=User.Role.TECHNICIAN)) | Q(pk__in = current)
+            (Q(is_active=True) & Q(role=User.Role.TECHNICIAN)) | Q(pk__in=current)
         ).order_by("first_name", "username")
 
 
@@ -98,8 +98,8 @@ class ProjectDetailsForm(TablerFormMixin, forms.ModelForm):
             self.add_error("target_end_date", "Target end date must be on or after the start date.")
             
         if self.instance.pk and start and end and end >= start:
-            tasks_outside = self.instance.tasks.filter(Q(start_date__lt = start) | Q(due_date__gt = end)).count()
-            milestones_outside = self.instance.milestones.filter(Q(due_date__lt = start) | Q(due_date__gt = end)).count()
+            tasks_outside = self.instance.tasks.filter(Q(start_date__lt=start) | Q(due_date__gt=end)).count()
+            milestones_outside = self.instance.milestones.filter(Q(due_date__lt=start) | Q(due_date__gt=end)).count()
             if tasks_outside or milestones_outside:
                 parts = []
                 if tasks_outside:
@@ -113,10 +113,10 @@ class ProjectDetailsForm(TablerFormMixin, forms.ModelForm):
         tech_lead = self.cleaned_data.get("tech_lead")
         members = []
         if tech_lead:
-            members.append(ProjectMember(project = project, user = tech_lead, role = ProjectMember.Role.TECH_LEAD))
+            members.append(ProjectMember(project=project, user=tech_lead, role=ProjectMember.Role.TECH_LEAD))
         for user in self.cleaned_data.get("team", []):
             if user != tech_lead:
-                members.append(ProjectMember(project = project, user = user, role = ProjectMember.Role.TECH))
+                members.append(ProjectMember(project=project, user=user, role=ProjectMember.Role.TECH))
         project.members.all().delete()
         ProjectMember.objects.bulk_create(members)     
 
@@ -125,7 +125,7 @@ class ProjectForm(ProjectDetailsForm):
     """Form to create a project."""
 
     selected_schools = forms.MultipleChoiceField(
-        label = "Schools in scope", required = False, widget = forms.CheckboxSelectMultiple
+        label="Schools in scope", required=False, widget=forms.CheckboxSelectMultiple
     )
 
     class Meta(ProjectDetailsForm.Meta):
@@ -170,7 +170,7 @@ class MilestoneForm(TablerFormMixin, forms.ModelForm):
         model = Milestone
         fields = ["name", "due_date"]
         labels = {"due_date": "Due date"}
-        widgets = {"due_date": forms.DateInput(format = "%Y-%m-%d", attrs = {"type": "date"})}
+        widgets = {"due_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})}
         error_messages = {
             "name": {"required": "Enter a milestone name."},
             "due_date": {"required": "Enter a due date."}
@@ -182,7 +182,7 @@ class MilestoneForm(TablerFormMixin, forms.ModelForm):
         
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
-        duplicate = self.project.milestones.filter(name__iexact = name).exclude(pk = self.instance.pk)
+        duplicate = self.project.milestones.filter(name__iexact=name).exclude(pk=self.instance.pk)
         if duplicate.exists():
             raise forms.ValidationError(f"Milestone {name} already exists.")
         return name
@@ -205,11 +205,11 @@ class TaskForm(TablerFormMixin, forms.ModelForm):
         ]
         labels = {"start_time": "Start time", "end_time": "End time"}
         widgets = {
-            "description": forms.Textarea(attrs = {"rows": 3}),
-            "start_date": forms.DateInput(format = "%Y-%m-%d", attrs = {"type": "date"}),
-            "due_date": forms.DateInput(format = "%Y-%m-%d", attrs = {"type": "date"}),
-            "start_time": forms.TimeInput(format = "%H:%M", attrs = {"type": "time"}),
-            "end_time": forms.TimeInput(format = "%H:%M", attrs = {"type": "time"}),
+            "description": forms.Textarea(attrs={"rows": 3}),
+            "start_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "due_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "start_time": forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
+            "end_time": forms.TimeInput(format="%H:%M", attrs={"type": "time"}),
             "where": forms.RadioSelect,
             "assignees": forms.CheckboxSelectMultiple,
         }
@@ -274,6 +274,6 @@ class ChecklistItemForm(TablerFormMixin, forms.ModelForm):
 
 
 ChecklistFormSet = forms.inlineformset_factory(
-    Task, ChecklistItem, form = ChecklistItemForm, extra = 3, can_delete=True
+    Task, ChecklistItem, form=ChecklistItemForm, extra = 3, can_delete=True
 )
 

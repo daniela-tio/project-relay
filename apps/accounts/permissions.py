@@ -9,6 +9,7 @@ class RuleRequiredMixin(LoginRequiredMixin):
     permission_rule = None
     
     def dispatch(self, request, *args, **kwargs):
+        """Checks the user is signed in and has the rule before running a view."""
         if not request.user.is_authenticated:
             return self.handle_no_permission() # Redirects to sign in
         if not getattr(request.user, self.permission_rule, False):

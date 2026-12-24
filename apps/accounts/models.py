@@ -10,7 +10,7 @@ class User(AbstractUser):
         TECHNICIAN = "tech", "Technician"
         
     role = models.CharField(
-        max_length = 10, choices = Role.choices, default = Role.TECHNICIAN
+        max_length=10, choices=Role.choices, default=Role.TECHNICIAN
     )
     
     email = models.EmailField(
@@ -30,7 +30,7 @@ class User(AbstractUser):
     
     def save(self, *args, **kwargs):
         """Lower-case usernames before saving"""
-        self.username = self.normalize_username(self.username)
+        self.username=self.normalize_username(self.username)
         super().save(*args, **kwargs)
         
     def __str__(self):

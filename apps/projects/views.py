@@ -20,7 +20,7 @@ def refuse_if_read_only(request, project):
     """Checks if project is read-only. sends user back to the project with a message."""
     if project.is_read_only:
         messages.error(request, "This project is closed. Reopen to make changes.")
-        return redirect("project_detail", pk = project.pk)
+        return redirect("project_detail", pk=project.pk)
     return None
 
 def tasks_tab_url(project):
@@ -69,11 +69,11 @@ class ProjectCreateView(RuleRequiredMixin, CreateView):
     def load_customer(self):
         trust_id = self.request.GET.get("trust", "")
         if trust_id:
-            trust = Trust.objects.filter(pk = trust_id).first() if trust_id.isdigit() else None
+            trust = Trust.objects.filter(pk=trust_id).first() if trust_id.isdigit() else None
             if trust is None:
                 messages.error(self.request, "That trust couldn't be found.")
                 return redirect("portfolio")
-            self.customer = ProjectCustomer(trust = trust)
+            self.customer = ProjectCustomer(trust=trust)
             return None 
         try:
             found = find_school_for_project(self.request.GET.get("school", ""))
@@ -117,11 +117,11 @@ class ProjectCreateView(RuleRequiredMixin, CreateView):
             dfe_numbers = []
             
         for dfe_number in dfe_numbers:
-            ProjectSchool.objects.create(project = project, school = self.customer.save_school(dfe_number))
+            ProjectSchool.objects.create(project=project, school=self.customer.save_school(dfe_number))
         
         form.save_members(project)    
         messages.success(self.request, "Project created.")
-        return redirect("project_detail", pk = project.pk)
+        return redirect("project_detail", pk=project.pk)
     
 class ProjectDetailView(LoginRequiredMixin, DetailView):
     """The project page with overview and tasks tab."""
@@ -175,14 +175,14 @@ class ProjectStatusView(RuleRequiredMixin, View):
     http_method_names = ["post"]
     
     def post(self, request, pk):
-        project = get_object_or_404(Project, pk = pk)
+        project = get_object_or_404(Project, pk=pk)
         try:
             project.move_to(request.POST.get("status", ""))
         except ValueError as error:
             messages.error(request, str(error))
         else:
             messages.success(request, f"Project status changed to {project.get_status_display()}.")
-        return redirect("project_detail", pk = project.pk) 
+        return redirect("project_detail", pk=project.pk) 
     
 class ProjectUpdateView(RuleRequiredMixin, SuccessMessageMixin, UpdateView):
     """Edit projects name, dates or team."""
@@ -380,7 +380,7 @@ class TaskToggleView(LoginRequiredMixin, View):
     http_method_names = ["post"]
     
     def post(self, request, pk):
-        task = get_object_or_404(Task.objects.select_related("project"), pk = pk)
+        task = get_object_or_404(Task.objects.select_related("project"), pk=pk)
         refused = refuse_if_read_only(request, task.project)
         if refused:
             return refused
@@ -393,7 +393,7 @@ class TaskToggleView(LoginRequiredMixin, View):
             task.mark_done()
             messages.success(request, f"{task.title} marked done.")
         next_url = request.POST.get("next", "")
-        if url_has_allowed_host_and_scheme(next_url, allowed_hosts = {request.get_host()}):
+        if url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
             return redirect(next_url)
         return redirect(tasks_tab_url(task.project))
     
@@ -402,7 +402,7 @@ class ChecklistItemToggleView(LoginRequiredMixin, View):
     http_method_names = ["post"]
     
     def post(self, request, pk):
-        item = get_object_or_404(ChecklistItem.objects.select_related("task__project"), pk = pk)
+        item = get_object_or_404(ChecklistItem.objects.select_related("task__project"), pk=pk)
         refused = refuse_if_read_only(request, item.task.project)
         if refused:
             return refused
@@ -410,7 +410,7 @@ class ChecklistItemToggleView(LoginRequiredMixin, View):
             raise PermissionDenied
         item.done = not item.done
         item.save(update_fields = ["done"])
-        return redirect("task_panel", pk = item.task.pk)
+        return redirect("task_panel", pk=item.task.pk)
     
 class TaskPanelView(LoginRequiredMixin, DetailView):
     """Single task details shown in side panel."""

@@ -11,15 +11,15 @@ class Trust(models.Model):
         SINGLE_ACADEMY = "sat", "Single-academy trust"
         FOUNDATION = "foundation", "Foundation trust"
     
-    name = models.CharField(max_length = 255)
-    gias_code = models.PositiveIntegerField(unique = True, null = True, blank = True)
-    trust_type = models.CharField(max_length = 20, choices = TrustType.choices)
-    is_manual = models.BooleanField(default = False)
+    name = models.CharField(max_length=255)
+    gias_code = models.PositiveIntegerField(unique=True, null=True, blank=True)
+    trust_type = models.CharField(max_length=20, choices=TrustType.choices)
+    is_manual = models.BooleanField(default=False)
     
     """TIO-owned details. These are never changed by the GIAS import"""
-    short_name = models.CharField(max_length = 50, blank = True)
-    website = models.URLField(blank = True)
-    notes = models.TextField(blank = True)
+    short_name = models.CharField(max_length=50, blank=True)
+    website = models.URLField(blank=True)
+    notes = models.TextField(blank=True)
     
     class Meta:
         ordering = ["name"]
@@ -44,30 +44,30 @@ class School(models.Model):
         
     name = models.CharField(max_length=255)
     dfe_number = models.CharField(
-        max_length = 7,
-        unique = True,
-        validators = [RegexValidator(DFE_NUMBER_PATTERN, "DFE number must be 7 digits.")],
+        max_length=7,
+        unique=True,
+        validators=[RegexValidator(DFE_NUMBER_PATTERN, "DFE number must be 7 digits.")],
     )
-    urn = models.PositiveIntegerField(null = True, blank = True)
+    urn = models.PositiveIntegerField(null=True, blank=True)
     trust = models.ForeignKey(
         Trust,
-        on_delete = models.PROTECT,
-        null = True,
-        blank = True,
-        related_name = "schools",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="schools",
     )
-    status = models.CharField(max_length = 20, choices = Status.choices, default = Status.OPEN)
-    phase = models.CharField(max_length = 50, blank=True)
-    town = models.CharField(max_length = 100, blank=True)
-    postcode = models.CharField(max_length = 10, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.OPEN)
+    phase = models.CharField(max_length=50, blank=True)
+    town = models.CharField(max_length=100, blank=True)
+    postcode = models.CharField(max_length=10, blank=True)
     is_manual = models.BooleanField(default=False)
         
     class Meta:
         ordering = ["name"]
         constraints = [
             models.CheckConstraint(
-                condition = Q(dfe_number__regex = DFE_NUMBER_PATTERN),
-                name = "school_dfe_number_7_digits",
+                condition=Q(dfe_number__regex=DFE_NUMBER_PATTERN),
+                name="school_dfe_number_7_digits",
             ),
         ]
     
@@ -81,17 +81,17 @@ class School(models.Model):
 class GiasEstablishment(models.Model):
     """Import from the latest GIAS file. Replaced on every import."""
     
-    urn = models.PositiveIntegerField(unique = True)
-    dfe_number = models.CharField(max_length = 7, db_index = True)
-    name = models.CharField(max_length = 255)
-    status = models.CharField(max_length = 20, choices = School.Status.choices)
-    close_date = models.DateField(null = True, blank = True)
-    phase = models.CharField(max_length = 100, blank = True)
-    town = models.CharField(max_length = 100, blank = True)
-    postcode = models.CharField(max_length = 10, blank = True)
-    trust_code = models.PositiveIntegerField(null = True, blank = True)
-    trust_name = models.CharField(max_length = 255, blank = True)
-    trust_type = models.CharField(max_length = 20, choices = Trust.TrustType.choices, blank = True)
+    urn = models.PositiveIntegerField(unique=True)
+    dfe_number = models.CharField(max_length=7, db_index=True)
+    name = models.CharField(max_length=255)
+    status = models.CharField(max_length=20, choices=School.Status.choices)
+    close_date = models.DateField(null=True, blank=True)
+    phase = models.CharField(max_length=100, blank=True)
+    town = models.CharField(max_length=100, blank=True)
+    postcode = models.CharField(max_length=10, blank=True)
+    trust_code = models.PositiveIntegerField(null=True, blank=True)
+    trust_name = models.CharField(max_length=255, blank=True)
+    trust_type = models.CharField(max_length=20, choices=Trust.TrustType.choices, blank=True)
     
     def __str__(self):
         return f"{self.name} ({self.urn})"
@@ -104,16 +104,16 @@ class GiasImport(models.Model):
         SUCCEEDED = "succeeded", "Succeeded"
         FAILED = "failed", "Failed"
         
-    file_name = models.CharField(max_length = 255)
-    file_date = models.DateField(null = True, blank = True)
+    file_name = models.CharField(max_length=255)
+    file_date = models.DateField(null=True, blank=True)
     uploaded_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete = models.SET_NULL, null = True, related_name = "gias_imports"
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="gias_imports"
     )
-    started_at = models.DateTimeField(auto_now_add = True)
-    finished_at = models.DateTimeField(null = True, blank = True)
-    status = models.CharField(max_length = 20, choices = Status.choices, default = Status.RUNNING)
-    rows_read = models.PositiveIntegerField(default = 0)
-    error_summary = models.TextField(blank = True)
+    started_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.RUNNING)
+    rows_read = models.PositiveIntegerField(default=0)
+    error_summary = models.TextField(blank=True)
     
     class Meta:
         ordering = ["-started_at"]

@@ -34,33 +34,33 @@ class Project(models.Model):
         Status.CANCELLED: [Status.PLANNING]
     }
         
-    name = models.CharField(max_length = 120)
-    scope = models.CharField(max_length = 20, choices = Scope.choices)
+    name = models.CharField(max_length=120)
+    scope = models.CharField(max_length=20, choices=Scope.choices)
     
     trust = models.ForeignKey(
-        Trust, on_delete = models.PROTECT, null = True, blank = True, related_name = "projects"
+        Trust, on_delete=models.PROTECT, null=True, blank=True, related_name="projects"
     )
     schools = models.ManyToManyField(
-        School, through = "ProjectSchool", related_name = "projects", blank = True
+        School, through="ProjectSchool", related_name="projects", blank=True
     )
-    status = models.CharField(max_length = 20, choices = Status.choices, default = Status.PLANNING)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PLANNING)
     start_date = models.DateField()
     target_end_date = models.DateField()
     pm = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete = models.PROTECT, related_name = "managed_projects"
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="managed_projects"
     )
-    halo_opportunity_url = models.URLField(blank = True)
-    halo_presales_url = models.URLField(blank = True)
-    halo_project_url = models.URLField(blank = True)
-    created_at = models.DateTimeField(auto_now_add = True)
-    updated_at = models.DateTimeField(auto_now = True)
+    halo_opportunity_url = models.URLField(blank=True)
+    halo_presales_url = models.URLField(blank=True)
+    halo_project_url = models.URLField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
     
     class Meta:
-        ordering = ["name"]
-        constraints = [
+        ordering=["name"]
+        constraints=[
             models.CheckConstraint(
-                condition = Q(target_end_date__gte=F("start_date")),
-                name = "project_end_on_or_after_start",
+                condition=Q(target_end_date__gte=F("start_date")),
+                name="project_end_on_or_after_start",
             ),
         ]
         
@@ -135,17 +135,17 @@ class Project(models.Model):
         for member in self.members.all():
             if member.role == ProjectMember.Role.TECH:
                 users.append(member.user)
-        return sorted(users, key = by_name)
+        return sorted(users, key=by_name)
     
 class ProjectSchool(models.Model):
     """Links a project to a school."""
     
-    project = models.ForeignKey(Project, on_delete = models.CASCADE)
-    school = models.ForeignKey(School, on_delete = models.PROTECT)
+    project = models.ForeignKey(Project, on_delete=models.CASCADE)
+    school = models.ForeignKey(School, on_delete=models.PROTECT)
     
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields = ["project", "school"], name = "project_school_unique"),
+            models.UniqueConstraint(fields=["project", "school"], name="project_school_unique"),
         ]
         
 class ProjectMember(models.Model):
@@ -155,16 +155,16 @@ class ProjectMember(models.Model):
         TECH_LEAD = "tech_lead", "Tech Lead"
         TECH = "tech", "Tech"
         
-    project = models.ForeignKey(Project, on_delete = models.CASCADE, related_name = "members")
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="members")
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete = models.PROTECT, related_name = "project_memberships"
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="project_memberships"
     )
-    role = models.CharField(max_length = 20, choices = Role.choices)
+    role = models.CharField(max_length=20, choices=Role.choices)
     
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields = ["project", "user"], name = "project_member_unique"),
-            models.UniqueConstraint(fields = ["project"], condition = Q(role = "tech_lead"), name = "project_one_tech_lead")
+            models.UniqueConstraint(fields=["project", "user"], name="project_member_unique"),
+            models.UniqueConstraint(fields=["project"], condition=Q(role="tech_lead"), name="project_one_tech_lead")
         ]
     
     def __str__(self):
@@ -172,18 +172,18 @@ class ProjectMember(models.Model):
         
 class Milestone(models.Model):
     
-    project = models.ForeignKey(Project, on_delete = models.CASCADE, related_name = "milestones")
-    name = models.CharField(max_length = 120)
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="milestones")
+    name = models.CharField(max_length=120)
     due_date = models.DateField()
-    completed_at = models.DateTimeField(null = True, blank = True)
+    completed_at = models.DateTimeField(null=True, blank=True)
     completed_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete = models.SET_NULL, null = True, blank = True, related_name = "+"
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
     
     class Meta:
         ordering = ["due_date", "name"]
         constraints = [
-            models.UniqueConstraint(fields = ["project", "name"], name = "milestone_name_unique_in_project")
+            models.UniqueConstraint(fields=["project", "name"], name="milestone_name_unique_in_project")
         ]
     
     def __str__(self):
@@ -209,11 +209,11 @@ class Milestone(models.Model):
     
     @property
     def delete_url(self):
-        return reverse("milestone_delete", args = [self.pk])
+        return reverse("milestone_delete", args=[self.pk])
     
     @property
     def toggle_url(self):
-        return reverse("milestone_toggle", args = [self.pk])
+        return reverse("milestone_toggle", args=[self.pk])
     
     @property
     def delete_modal_id(self):
@@ -241,37 +241,37 @@ class Task(models.Model):
         ON_SITE = "on_site", "On site"
         REMOTE = "remote", "Remote"
         
-    project = models.ForeignKey(Project, on_delete = models.CASCADE, related_name = "tasks")
-    milestone = models.ForeignKey(Milestone, on_delete = models.SET_NULL, null = True, blank = True, related_name = "tasks")
-    school = models.ForeignKey(School, on_delete = models.PROTECT, null = True, blank = True, related_name = "tasks")
-    title = models.CharField(max_length = 150)
-    description = models.TextField(blank = True)
-    priority = models.IntegerField(choices = Priority.choices, default = Priority.NORMAL)
-    status = models.CharField(max_length = 20, choices = Status.choices, default = Status.TO_DO)
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="tasks")
+    milestone = models.ForeignKey(Milestone, on_delete=models.SET_NULL, null=True, blank=True, related_name="tasks")
+    school = models.ForeignKey(School, on_delete=models.PROTECT, null=True, blank=True, related_name="tasks")
+    title = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+    priority = models.IntegerField(choices=Priority.choices, default=Priority.NORMAL)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.TO_DO)
     start_date = models.DateField()
     due_date = models.DateField()
-    start_time = models.TimeField(null = True, blank = True)
-    end_time = models.TimeField(null = True, blank = True)
-    where = models.CharField(max_length = 20, choices = Where.choices, default = Where.ON_SITE)
-    location = models.CharField(max_length = 200, blank = True)
-    site_contact = models.CharField(max_length = 200, blank = True)
-    assignees = models.ManyToManyField(settings.AUTH_USER_MODEL, blank = True, related_name = "tasks")
-    completed_at = models.DateTimeField(null = True, blank = True)
-    created_at = models.DateTimeField(auto_now_add = True)
-    updated_at = models.DateTimeField(auto_now = True)
+    start_time = models.TimeField(null=True, blank=True)
+    end_time = models.TimeField(null=True, blank=True)
+    where = models.CharField(max_length=20, choices=Where.choices, default=Where.ON_SITE)
+    location = models.CharField(max_length=200, blank=True)
+    site_contact = models.CharField(max_length=200, blank=True)
+    assignees = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="tasks")
+    completed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
     
     class Meta:
         ordering = ["due_date", "-priority", "title"]
         constraints = [
             models.CheckConstraint(
-                condition = Q(due_date__gte = F("start_date")),
-                name = "task_due_on_or_after_start"
+                condition=Q(due_date__gte=F("start_date")),
+                name="task_due_on_or_after_start"
             ),
             models.CheckConstraint(
-                condition = (
-                    Q(start_time__isnull = True, end_time__isnull = True) | Q(start_time__isnull = False, end_time__isnull = False, end_time__gt = F("start_time"))
+                condition=(
+                    Q(start_time__isnull=True, end_time__isnull=True) | Q(start_time__isnull=False, end_time__isnull=False, end_time__gt=F("start_time"))
                 ),
-                name = "task_times_both_or_neither_and_ordered"
+                name="task_times_both_or_neither_and_ordered"
             )
         ]
         
@@ -285,22 +285,22 @@ class Task(models.Model):
     def mark_done(self):
         self.status = self.Status.DONE
         self.completed_at = timezone.now()
-        self.save(update_fields = ["status", "completed_at", "updated_at"])
+        self.save(update_fields=["status", "completed_at", "updated_at"])
         
     def reopen(self):
         self.status = self.Status.TO_DO
         self.completed_at = None
-        self.save(update_fields = ["status", "completed_at", "updated_at"])
+        self.save(update_fields=["status", "completed_at", "updated_at"])
     
     def can_be_ticked_by(self, user):
-        return user.can_edit_project_data or self.assignees.filter(pk = user.pk).exists()
+        return user.can_edit_project_data or self.assignees.filter(pk=user.pk).exists()
 
 class ChecklistItem(models.Model):
     
-    task = models.ForeignKey(Task, on_delete = models.CASCADE, related_name = "checklist_items")
-    text = models.CharField(max_length = 200)
-    done = models.BooleanField(default = False)
-    position = models.PositiveIntegerField(default = 0)
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="checklist_items")
+    text = models.CharField(max_length=200)
+    done = models.BooleanField(default=False)
+    position = models.PositiveIntegerField(default=0)
     
     class Meta:
         ordering = ["position", "pk"]

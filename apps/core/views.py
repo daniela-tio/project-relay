@@ -6,7 +6,7 @@ from apps.portfolio.views import project_filter_context
 from apps.projects.models import Project
 
 def health(request):
-    # Report if the app and its database are reachable
+    """Report if the app and its database are reachable"""
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")

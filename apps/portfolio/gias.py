@@ -49,23 +49,23 @@ def row_to_establishment(row):
     if not row["EstablishmentNumber"]:
         return None
     return GiasEstablishment(
-        urn = int(row["URN"]),
-        dfe_number = row["LA (code)"] + row["EstablishmentNumber"],
-        name = row["EstablishmentName"],
-        status = STATUS_MAP[row["EstablishmentStatus (name)"]],
-        close_date = parse_close_date(row["CloseDate"]),
-        phase = row["PhaseOfEducation (name)"],
-        town = row["Town"],
-        postcode = row["Postcode"],
-        trust_code = int(row["Trusts (code)"]) if row["Trusts (code)"] else None,
-        trust_name = row["Trusts (name)"],
-        trust_type = TRUST_TYPE_MAP.get(row["TrustSchoolFlag (name)"], ""),
+        urn=int(row["URN"]),
+        dfe_number=row["LA (code)"] + row["EstablishmentNumber"],
+        name=row["EstablishmentName"],
+        status=STATUS_MAP[row["EstablishmentStatus (name)"]],
+        close_date=parse_close_date(row["CloseDate"]),
+        phase=row["PhaseOfEducation (name)"],
+        town=row["Town"],
+        postcode=row["Postcode"],
+        trust_code=int(row["Trusts (code)"]) if row["Trusts (code)"] else None,
+        trust_name=row["Trusts (name)"],
+        trust_type=TRUST_TYPE_MAP.get(row["TrustSchoolFlag (name)"], ""),
     )
     
 def load_establishments(binary_file):
     """Replace the GIAS table with the files rows."""
     
-    text = io.TextIOWrapper(binary_file, encoding = "cp1252", newline = "")
+    text = io.TextIOWrapper(binary_file, encoding="cp1252", newline="")
     reader = csv.DictReader(text)
     
     for column in REQUIRED_COLUMNS:
@@ -98,9 +98,9 @@ def run_import(binary_file, file_name, user=None):
     """Run import and record it in the import history."""
     
     record = GiasImport.objects.create(
-        file_name = file_name,
-        file_date = file_date_from_name(file_name),
-        uploaded_by = user,
+        file_name=file_name,
+        file_date=file_date_from_name(file_name),
+        uploaded_by=user,
     )
     try:
         record.rows_read = load_establishments(binary_file)

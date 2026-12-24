@@ -36,8 +36,8 @@ class UserListView(RuleRequiredMixin, ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["active_count"] = User.objects.filter(is_active = True).count()
-        context["inactive_count"] = User.objects.filter(is_active = False).count()
+        context["active_count"] = User.objects.filter(is_active=True).count()
+        context["inactive_count"] = User.objects.filter(is_active=False).count()
         return context
     
 class UserCreateView(RuleRequiredMixin, SuccessMessageMixin, CreateView):

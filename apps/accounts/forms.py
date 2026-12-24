@@ -9,7 +9,7 @@ def is_last_active_admin(user):
     """Checks whether this user is the last remaining admin."""
     
     others = User.objects.filter(
-        is_active = True, role = User.Role.ADMINISTRATOR
+        is_active=True, role=User.Role.ADMINISTRATOR
     ).exclude(pk=user.pk)
     return not others.exists()
 

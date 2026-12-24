@@ -24,10 +24,10 @@ GIAS_ROW = {
 }
 
 
-def make_csv(columns = REQUIRED_COLUMNS):
+def make_csv(columns=REQUIRED_COLUMNS):
     """Builds a GIAS CSV file in memory containing GIAS_ROW."""
     text = io.StringIO()
-    writer = csv.DictWriter(text, fieldnames = columns, extrasaction = "ignore")
+    writer = csv.DictWriter(text, fieldnames=columns, extrasaction="ignore")
     writer.writeheader()
     writer.writerow(GIAS_ROW)
     return io.BytesIO(text.getvalue().encode("cp1252"))
@@ -36,29 +36,29 @@ def make_csv(columns = REQUIRED_COLUMNS):
 class PortfolioTests(TestCase):
 
     def setUp(self):
-        self.admin = User.objects.create_user("admin", email = "admin@test.com", password = PASSWORD, role = User.Role.ADMINISTRATOR)
-        self.pm = User.objects.create_user("pm", email = "pm@test.com", password = PASSWORD, role = User.Role.PROJECT_MANAGER)
-        self.tech = User.objects.create_user("tech", email = "tech@test.com", password = PASSWORD, role = User.Role.TECHNICIAN)
-        self.trust = Trust.objects.create(name = "Northfield Learning Trust", gias_code = 5102, trust_type = Trust.TrustType.MULTI_ACADEMY)
-        self.school = School.objects.create(name = "Oakfield Primary", dfe_number = "8862014", trust = self.trust)
+        self.admin = User.objects.create_user("admin", email="admin@test.com", password=PASSWORD, role=User.Role.ADMINISTRATOR)
+        self.pm = User.objects.create_user("pm", email="pm@test.com", password=PASSWORD, role=User.Role.PROJECT_MANAGER)
+        self.tech = User.objects.create_user("tech", email="tech@test.com", password=PASSWORD, role=User.Role.TECHNICIAN)
+        self.trust = Trust.objects.create(name="Northfield Learning Trust", gias_code=5102, trust_type=Trust.TrustType.MULTI_ACADEMY)
+        self.school = School.objects.create(name="Oakfield Primary", dfe_number="8862014", trust=self.trust)
 
     # Database rules
 
     def test_database_rejects_bad_dfe_number(self):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
-                School.objects.create(name = "Bad Number", dfe_number = "886/201")
+                School.objects.create(name="Bad Number", dfe_number="886/201")
 
     def test_database_rejects_duplicate_dfe_number(self):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
-                School.objects.create(name = "Duplicate", dfe_number = "8862014")
+                School.objects.create(name="Duplicate", dfe_number="8862014")
 
     # GIAS import
 
     def test_admin_can_import_a_gias_file(self):
         self.client.force_login(self.admin)
-        upload = SimpleUploadedFile("edubasealldata20261107.csv", make_csv().getvalue(), content_type = "text/csv")
+        upload = SimpleUploadedFile("edubasealldata20261107.csv", make_csv().getvalue(), content_type="text/csv")
         self.client.post(reverse("gias_import"), {"csv_file": upload})
         self.assertEqual(GiasImport.objects.get().status, GiasImport.Status.SUCCEEDED)
         self.assertEqual(GiasEstablishment.objects.get().dfe_number, "2032026")
@@ -77,12 +77,12 @@ class PortfolioTests(TestCase):
     # Portfolio
 
     def test_portfolio_only_lists_customers_with_projects(self):
-        School.objects.create(name = "No Projects School", dfe_number = "8864021", trust = self.trust)
+        School.objects.create(name="No Projects School", dfe_number="8864021", trust=self.trust)
         project = Project.objects.create(
-            name = "Wi-Fi Refresh", scope = Project.Scope.SCHOOL, trust = self.trust, pm = self.pm,
-            start_date = date(2027, 1, 4), target_end_date = date(2027, 3, 31),
+            name="Wi-Fi Refresh", scope=Project.Scope.SCHOOL, trust=self.trust, pm=self.pm,
+            start_date=date(2027, 1, 4), target_end_date=date(2027, 3, 31),
         )
-        ProjectSchool.objects.create(project = project, school = self.school)
+        ProjectSchool.objects.create(project=project, school=self.school)
         rows = build_portfolio()
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0].name, "Northfield Learning Trust")

@@ -10,24 +10,24 @@ def trust_from_gias(establishment):
     trust = Trust.objects.filter(gias_code=establishment.trust_code).first()
     if trust is None:
         trust = Trust.objects.create(
-            name = establishment.trust_name,
-            gias_code = establishment.trust_code,
-            trust_type = establishment.trust_type or Trust.TrustType.MULTI_ACADEMY,
+            name=establishment.trust_name,
+            gias_code=establishment.trust_code,
+            trust_type=establishment.trust_type or Trust.TrustType.MULTI_ACADEMY,
         )
     return trust
 
 def add_school_from_gias(establishment):
-    school = School.objects.filter(dfe_number = establishment.dfe_number).first()
+    school = School.objects.filter(dfe_number=establishment.dfe_number).first()
     if school is None:
         school = School.objects.create(
-            name = establishment.name,
-            dfe_number = establishment.dfe_number,
-            urn = establishment.urn,
-            status = establishment.status,
-            phase = establishment.phase,
-            town = establishment.town,
-            postcode = establishment.postcode,
-            trust = trust_from_gias(establishment),
+            name=establishment.name,
+            dfe_number=establishment.dfe_number,
+            urn=establishment.urn,
+            status=establishment.status,
+            phase=establishment.phase,
+            town=establishment.town,
+            postcode=establishment.postcode,
+            trust=trust_from_gias(establishment),
         )
     return school
 
@@ -49,7 +49,7 @@ def find_school_for_project(dfe_number):
         return school
     
     rows = GiasEstablishment.objects.filter(dfe_number = dfe_number)
-    open_row = rows.exclude(status = School.Status.CLOSED).first()
+    open_row = rows.exclude(status=School.Status.CLOSED).first()
     if open_row:
         return open_row
     closed_row = rows.first()
@@ -57,7 +57,7 @@ def find_school_for_project(dfe_number):
         closed_on = f" on {closed_row.close_date:%-d %b %Y}" if closed_row.close_date else ""
         raise SchoolLookupError(f"This school closed{closed_on}. Closed schools can't be added.")
         
-    if not GiasImport.objects.filter(status = GiasImport.Status.SUCCEEDED).exists():
+    if not GiasImport.objects.filter(status=GiasImport.Status.SUCCEEDED).exists():
         raise SchoolLookupError(
             "No GIAS data has been imported yet. Add the school by hand."
         )
@@ -75,7 +75,7 @@ class PortfolioRow:
     
     @property
     def schools(self):
-        return sorted(self.children.values(), key = by_row_name)
+        return sorted(self.children.values(), key=by_row_name)
     
     @property
     def needs_attention(self):
@@ -106,7 +106,7 @@ def build_portfolio(query=""):
     for project in Project.objects.select_related("trust"):
         if project.trust:
             row = trust_rows.setdefault(
-                project.trust.pk, PortfolioRow(name = project.trust.name, trust = project.trust)
+                project.trust.pk, PortfolioRow(name=project.trust.name, trust=project.trust)
             )
             row.active_projects += project.status == active
             
@@ -116,7 +116,7 @@ def build_portfolio(query=""):
             parent = trust_rows[project.trust.pk].children
         else:
             parent = standalone_rows
-        row = parent.setdefault(school.pk, PortfolioRow(name = school.name, school = school))       
+        row = parent.setdefault(school.pk, PortfolioRow(name=school.name, school=school))       
         row.active_projects += project.status == active
         
     rows = list(trust_rows.values()) + list(standalone_rows.values())
@@ -134,7 +134,7 @@ def build_portfolio(query=""):
                     row.children = matching
                     kept.append(row)
         rows = kept
-    return sorted(rows, key = by_row_name)
+    return sorted(rows, key=by_row_name)
 
 def get_context_data(self, **kwargs):
     context = super().get_context_data(**kwargs)

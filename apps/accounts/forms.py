@@ -6,10 +6,10 @@ from apps.core.forms import TablerFormMixin
 User = get_user_model()
 
 def is_last_active_admin(user):
-    """True if there are no other admin users other than this user"""
+    """Checks whether this user is the last remaining admin."""
     
     others = User.objects.filter(
-        is_active = True, role = User.Role.ADMINISTRATOR
+        is_active=True, role=User.Role.ADMINISTRATOR
     ).exclude(pk=user.pk)
     return not others.exists()
 

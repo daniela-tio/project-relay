@@ -1,9 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import redirect, get_object_or_404
-from django.views.generic import FormView, TemplateView, DetailView
+from django.shortcuts import redirect
+from django.views.generic import FormView, TemplateView, DetailView, CreateView
 from django.urls import reverse
-from django.views.generic import CreateView
 from urllib.parse import urlencode
 from django.db.models import Count, Q 
 from apps.accounts.permissions import RuleRequiredMixin
@@ -48,6 +47,7 @@ def project_filter_context(projects, status_filter):
     }
 
 class GiasImportView(RuleRequiredMixin, FormView):
+    """Import CSV view"""
     permission_rule = "can_manage_portfolio"
     form_class = GiasUploadForm
     template_name = "portfolio/gias_import.html"
@@ -112,7 +112,7 @@ class TrustCreateView(RuleRequiredMixin, CreateView):
         return redirect(f"{reverse('school_create')}?{urlencode(query)}")
     
 class PortfolioView(LoginRequiredMixin, TemplateView):
-    
+    """Display all schools that have a project associated with them"""
     template_name = "portfolio/portfolio.html"
     
     def get_context_data(self, **kwargs):
@@ -147,7 +147,7 @@ class TrustDetailView(LoginRequiredMixin, DetailView):
     context_object_name = "trust"
     
     def get_queryset(self):
-        return Trust.objects.filter(projects__isnull = False).distinct()
+        return Trust.objects.filter(projects__isnull=False).distinct()
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -157,7 +157,7 @@ class TrustDetailView(LoginRequiredMixin, DetailView):
         schools = (
             School.objects.filter(projects__trust=trust).distinct()
             .annotate(
-                active_count = Count("projects", filter = Q(projects__trust = trust, projects__status = Project.Status.ACTIVE), distinct = True),
+                active_count=Count("projects", filter=Q(projects__trust=trust, projects__status=Project.Status.ACTIVE), distinct=True),
                 open_count=Count("projects", filter=Q(projects__trust=trust, projects__status__in=OPEN_STATUSES), distinct=True,)
             )
             .order_by("name")
@@ -168,9 +168,6 @@ class TrustDetailView(LoginRequiredMixin, DetailView):
             if school.status == School.Status.CLOSED:
                 closed_schools += 1
 
-        
-
-        
         context["tab"] = self.request.GET.get("tab", "overview")
         context["schools"] = schools
         context["closed_schools"] = closed_schools
@@ -178,7 +175,7 @@ class TrustDetailView(LoginRequiredMixin, DetailView):
         context["open_projects"] = projects.filter(status__in=OPEN_STATUSES)[:5]
         context["delivered_projects"] = projects.filter(status__in=PROJECT_FILTERS["delivered"])[:3]
         context.update(project_filter_context(projects, self.request.GET.get("status", "active")))
-        context["counts"]["awaiting_sign_off"] = projects.filter(status = Project.Status.AWAITING_SIGN_OFF).count()
+        context["counts"]["awaiting_sign_off"] = projects.filter(status=Project.Status.AWAITING_SIGN_OFF).count()
         return context
     
 class SchoolDetailView(LoginRequiredMixin, DetailView):
@@ -188,12 +185,12 @@ class SchoolDetailView(LoginRequiredMixin, DetailView):
     context_object_name = "school"
     
     def get_queryset(self):
-        return School.objects.filter(projects__isnull = False).distinct().select_related("trust")
+        return School.objects.filter(projects__isnull=False).distinct().select_related("trust")
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         projects = self.object.projects.select_related("pm", "trust")
         context["tab"] = self.request.GET.get("tab", "overview")
         context.update(project_filter_context(projects, self.request.GET.get("status", "active")))
-        context["open_projects"] = projects.filter(status__in = OPEN_STATUSES)
+        context["open_projects"] = projects.filter(status__in=OPEN_STATUSES)
         return context

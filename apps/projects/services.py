@@ -1,9 +1,13 @@
 from apps.portfolio.models import GiasEstablishment, School, Trust
 from apps.portfolio.services import add_school_from_gias, trust_from_gias
 
+def by_school_name(choice):
+    dfe_number, name = choice
+    return name.lower()
+
 class ProjectCustomer:
-    
-    def __init__(self, found=None, trust = None):
+    """Holds the school/trust the new project is for until the project is saved"""
+    def __init__(self, found=None, trust=None):
         self.found = found
         if trust is not None:
             self.name = trust.name
@@ -22,7 +26,7 @@ class ProjectCustomer:
         else:
             self.trust_code = found.trust_code
             self.trust = (
-                Trust.objects.filter(gias_code = found.trust_code).first() if found.trust_code else None
+                Trust.objects.filter(gias_code=found.trust_code).first() if found.trust_code else None
             )
             self.trust_name = found.trust_name
     
@@ -42,17 +46,17 @@ class ProjectCustomer:
         schools = {}
         if self.trust_code:
             for dfe_number, name in (
-                GiasEstablishment.objects.filter(trust_code = self.trust_code)
-                .exclude(status = School.Status.CLOSED)
+                GiasEstablishment.objects.filter(trust_code=self.trust_code)
+                .exclude(status=School.Status.CLOSED)
                 .values_list("dfe_number", "name")
             ):
                 schools[dfe_number] = name
         if self.trust:
             for dfe_number, name in (
-                self.trust.schools.exclude(status = School.Status.CLOSED).values_list("dfe_number", "name")
+                self.trust.schools.exclude(status=School.Status.CLOSED).values_list("dfe_number", "name")
             ):
                 schools[dfe_number] = name
-        return sorted(schools.items(), key = lambda pair: pair[1])
+        return sorted(schools.items(), key=by_school_name)
     
     def save_trust(self):
         if self.trust:
@@ -62,12 +66,12 @@ class ProjectCustomer:
         return None
         
     def save_school(self, dfe_number):
-        school = School.objects.filter(dfe_number = dfe_number).first()
+        school = School.objects.filter(dfe_number=dfe_number).first()
         if school:
             return school
         establishment = (
-            GiasEstablishment.objects.filter(dfe_number = dfe_number)
-            .exclude(status = School.Status.CLOSED)
+            GiasEstablishment.objects.filter(dfe_number=dfe_number)
+            .exclude(status=School.Status.CLOSED)
             .first()
         )
         return add_school_from_gias(establishment)

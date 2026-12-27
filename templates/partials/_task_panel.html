@@ -32,10 +32,6 @@
         <div class="d-flex align-items-center gap-2 mb-1"><span class="avatar avatar-sm bg-primary-lt">{{ person.initials }}</span>{{ person }}</div>
       {% empty %}<span class="badge bg-secondary-lt">Unassigned</span>{% endfor %}
     </dd>
-    {% if task.halo_url %}
-    <dt class="col-4">Halo</dt>
-    <dd class="col-8"><a href="{{ task.halo_url }}" target="_blank" rel="noopener noreferrer">Open in Halo <i class="ti ti-external-link" aria-hidden="true"></i></a></dd>
-    {% endif %}
   </dl>
 
   {% if task.description %}

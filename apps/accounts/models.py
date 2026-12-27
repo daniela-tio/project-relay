@@ -2,15 +2,15 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 class User(AbstractUser):
-    """Project Relay users have one of three roles"""
-      
+          
     class Role(models.TextChoices):
+        """Project Relay users have one of three roles"""
         ADMINISTRATOR = "admin", "Administrator"
         PROJECT_MANAGER = "pm", "Project Manager"
         TECHNICIAN = "tech", "Technician"
         
     role = models.CharField(
-        max_length = 10, choices = Role.choices, default = Role.TECHNICIAN
+        max_length=10, choices=Role.choices, default=Role.TECHNICIAN
     )
     
     email = models.EmailField(
@@ -20,22 +20,26 @@ class User(AbstractUser):
     
     @classmethod
     def normalize_username(cls, username):
-        """usernames are stored and compared in lowercase"""
+        """usernames are stored and compared in lowercase."""
         return super().normalize_username(username).lower()
     
     @classmethod
     def normalize_email(cls, email):
+        """Remove spaces and lower-case emails to catch any duplicates."""
         return email.strip().lower()
     
     def save(self, *args, **kwargs):
-        self.username = self.normalize_username(self.username)
+        """Lower-case usernames before saving"""
+        self.username=self.normalize_username(self.username)
         super().save(*args, **kwargs)
         
-    def __str___(self):
+    def __str__(self):
+        """shows a users full name"""
         return self.get_full_name() or self.username
     
     @property
     def initials(self):
+        """Used to show two letters within the avatar"""
         if self.first_name or self.last_name:
             return f"{self.first_name[:1]}{self.last_name[:1]}".upper()
         return self.username[:2].upper()
@@ -61,13 +65,5 @@ class User(AbstractUser):
     @property
     def can_edit_project_data(self):
         return self.is_administrator or self.is_project_manager
-    
-    @property
-    def can_delete_project_data(self):
-        return self.is_administrator or self.is_project_manager
-    
-    @property
-    def can_update_tasks(self):
-        return True # Every role is able to update tasks
     
     

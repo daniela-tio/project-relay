@@ -9,10 +9,11 @@ DFE_ENTRY_PATTERN = r"^\d{3}/\d{4}$"
 UK_POSTCODE_PATTERN = r"^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$"
 
 class GiasUploadForm(TablerFormMixin, forms.Form):
+    """Form used to upload the GIAS csv file"""
     csv_file = forms.FileField(
-        label = "GIAS CSV file",
-        error_messages = {"required": "Choose the GIAS CSV file to upload."},
-        widget = forms.ClearableFileInput(attrs = {"accept": ".csv"}),
+        label="GIAS CSV file",
+        error_messages={"required": "Choose the GIAS CSV file to upload."},
+        widget=forms.ClearableFileInput(attrs={"accept": ".csv"}),
     )
     
     def clean_csv_file(self):
@@ -27,11 +28,11 @@ class SchoolForm(TablerFormMixin, forms.ModelForm):
     """Adds a school that has not yet been imported."""
     
     dfe_number = forms.CharField(
-        label = "DFE number",
-        validators = [RegexValidator(DFE_ENTRY_PATTERN, "Enter the DFE number.")],
-        error_messages = {"required": "Enter a DFE number."},
-        widget = forms.TextInput(
-            attrs = {"placeholder": "123/4567", "inputmode": "numeric", "pattern": DFE_ENTRY_PATTERN}
+        label="DFE number",
+        validators=[RegexValidator(DFE_ENTRY_PATTERN, "Enter the DFE number.")],
+        error_messages={"required": "Enter a DFE number."},
+        widget=forms.TextInput(
+            attrs={"placeholder": "123/4567", "inputmode": "numeric", "pattern": DFE_ENTRY_PATTERN}
         ),
     )
     

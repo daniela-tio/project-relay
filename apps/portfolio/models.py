@@ -34,7 +34,7 @@ class Trust(models.Model):
 DFE_NUMBER_PATTERN = r"^\d{7}$"
 
 class School(models.Model):
-    """A school PMs can add projects to, located by its DFE number"""
+    """A school that PMs can add projects to, located by its DFE number"""
     
     class Status(models.TextChoices):
         OPEN = "open", "Open"
@@ -43,19 +43,9 @@ class School(models.Model):
         CLOSED = "closed", "Closed"
         
     name = models.CharField(max_length=255)
-    dfe_number = models.CharField(
-        max_length=7,
-        unique=True,
-        validators=[RegexValidator(DFE_NUMBER_PATTERN, "DFE number must be 7 digits.")],
-    )
+    dfe_number = models.CharField(max_length=7, unique=True, validators=[RegexValidator(DFE_NUMBER_PATTERN, "DFE number must be 7 digits.")])
     urn = models.PositiveIntegerField(null=True, blank=True)
-    trust = models.ForeignKey(
-        Trust,
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="schools",
-    )
+    trust = models.ForeignKey(Trust, on_delete=models.PROTECT, null=True, blank=True, related_name="schools")
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.OPEN)
     phase = models.CharField(max_length=50, blank=True)
     town = models.CharField(max_length=100, blank=True)
@@ -64,12 +54,7 @@ class School(models.Model):
         
     class Meta:
         ordering = ["name"]
-        constraints = [
-            models.CheckConstraint(
-                condition=Q(dfe_number__regex=DFE_NUMBER_PATTERN),
-                name="school_dfe_number_7_digits",
-            ),
-        ]
+        constraints = [models.CheckConstraint(condition=Q(dfe_number__regex=DFE_NUMBER_PATTERN), name="school_dfe_number_7_digits")]
     
     def __str__(self):
         return f"{self.name} ({self.formatted_dfe_number})"
@@ -106,9 +91,7 @@ class GiasImport(models.Model):
         
     file_name = models.CharField(max_length=255)
     file_date = models.DateField(null=True, blank=True)
-    uploaded_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="gias_imports"
-    )
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="gias_imports")
     started_at = models.DateTimeField(auto_now_add=True)
     finished_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.RUNNING)

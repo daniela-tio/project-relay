@@ -1,10 +1,7 @@
-from datetime import date
 from unittest import mock
 from django.test import TestCase
-from django.contrib.auth import get_user_model
 from django.db import OperationalError
 from django.urls import reverse
-from apps.projects.models import Project 
 
 class CoreTests(TestCase):
          

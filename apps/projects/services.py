@@ -6,7 +6,7 @@ def by_school_name(choice):
     return name.lower()
 
 class ProjectCustomer:
-    
+    """Holds the school/trust the new project is for until the project is saved"""
     def __init__(self, found=None, trust=None):
         self.found = found
         if trust is not None:

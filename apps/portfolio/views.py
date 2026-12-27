@@ -47,6 +47,7 @@ def project_filter_context(projects, status_filter):
     }
 
 class GiasImportView(RuleRequiredMixin, FormView):
+    """Import CSV view"""
     permission_rule = "can_manage_portfolio"
     form_class = GiasUploadForm
     template_name = "portfolio/gias_import.html"
@@ -111,7 +112,7 @@ class TrustCreateView(RuleRequiredMixin, CreateView):
         return redirect(f"{reverse('school_create')}?{urlencode(query)}")
     
 class PortfolioView(LoginRequiredMixin, TemplateView):
-    
+    """Display all schools that have a project associated with them"""
     template_name = "portfolio/portfolio.html"
     
     def get_context_data(self, **kwargs):

@@ -165,7 +165,7 @@ class ProjectEditForm(ProjectDetailsForm):
     """Form to edit a project."""
 
 class MilestoneForm(TablerFormMixin, forms.ModelForm):
-    
+    """Form to add a milestone"""
     class Meta:
         model = Milestone
         fields = ["name", "due_date"]
@@ -195,7 +195,7 @@ class MilestoneForm(TablerFormMixin, forms.ModelForm):
         return due
     
 class TaskForm(TablerFormMixin, forms.ModelForm):
-
+    """Form to add a task"""
     class Meta:
         model = Task
         fields = [
@@ -267,6 +267,7 @@ class TaskForm(TablerFormMixin, forms.ModelForm):
 
 
 class ChecklistItemForm(TablerFormMixin, forms.ModelForm):
+    """Form to add a checklist item"""
     class Meta:
         model = ChecklistItem
         fields = ["text"]

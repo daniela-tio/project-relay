@@ -36,19 +36,12 @@ class Project(models.Model):
         
     name = models.CharField(max_length=120)
     scope = models.CharField(max_length=20, choices=Scope.choices)
-    
-    trust = models.ForeignKey(
-        Trust, on_delete=models.PROTECT, null=True, blank=True, related_name="projects"
-    )
-    schools = models.ManyToManyField(
-        School, through="ProjectSchool", related_name="projects", blank=True
-    )
+    trust = models.ForeignKey(Trust, on_delete=models.PROTECT, null=True, blank=True, related_name="projects")
+    schools = models.ManyToManyField(School, through="ProjectSchool", related_name="projects", blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PLANNING)
     start_date = models.DateField()
     target_end_date = models.DateField()
-    pm = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="managed_projects"
-    )
+    pm = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="managed_projects")
     halo_opportunity_url = models.URLField(blank=True)
     halo_presales_url = models.URLField(blank=True)
     halo_project_url = models.URLField(blank=True)
@@ -57,12 +50,7 @@ class Project(models.Model):
     
     class Meta:
         ordering=["name"]
-        constraints=[
-            models.CheckConstraint(
-                condition=Q(target_end_date__gte=F("start_date")),
-                name="project_end_on_or_after_start",
-            ),
-        ]
+        constraints=[models.CheckConstraint(condition=Q(target_end_date__gte=F("start_date")), name="project_end_on_or_after_start")]
         
     def __str__(self):
         return self.name
@@ -171,7 +159,7 @@ class ProjectMember(models.Model):
         return f"{self.user} ({self.get_role_display()}) on {self.project}"
         
 class Milestone(models.Model):
-    
+    """Milestone for a project"""
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="milestones")
     name = models.CharField(max_length=120)
     due_date = models.DateField()
@@ -225,7 +213,7 @@ class Milestone(models.Model):
     
     
 class Task(models.Model):
-    
+    """Task for a project"""
     class Priority(models.IntegerChoices):
         LOW = 1, "Low"
         NORMAL = 2, "Normal"
@@ -296,7 +284,7 @@ class Task(models.Model):
         return user.can_edit_project_data or self.assignees.filter(pk=user.pk).exists()
 
 class ChecklistItem(models.Model):
-    
+    """Checklist item as part of a task"""
     task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="checklist_items")
     text = models.CharField(max_length=200)
     done = models.BooleanField(default=False)

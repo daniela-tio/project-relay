@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 from apps.portfolio.models import School, Trust
-from apps.projects.models import Project, ProjectSchool, ProjectMember, Milestone, Task, ChecklistItem
+from apps.projects.models import Project, ProjectSchool, ProjectMember, Milestone, Task
 
 User = get_user_model()
 PASSWORD = "Test-Pass-123"

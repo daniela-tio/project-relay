@@ -27,7 +27,7 @@ def add_school_from_gias(establishment):
             phase=establishment.phase,
             town=establishment.town,
             postcode=establishment.postcode,
-            trust=trust_from_gias(establishment),
+            trust=trust_from_gias(establishment)
         )
     return school
 

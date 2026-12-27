@@ -2,9 +2,9 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 class User(AbstractUser):
-    """Project Relay users have one of three roles"""
-      
+          
     class Role(models.TextChoices):
+        """Project Relay users have one of three roles"""
         ADMINISTRATOR = "admin", "Administrator"
         PROJECT_MANAGER = "pm", "Project Manager"
         TECHNICIAN = "tech", "Technician"
